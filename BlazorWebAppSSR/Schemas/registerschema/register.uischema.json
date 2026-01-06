@@ -1,0 +1,76 @@
+{
+  "type": "VerticalLayout",
+  "elements": [
+    {
+      "type": "Control",
+      "scope": "#/properties/email",
+      "options": {
+        "format": "email",
+        "helper": "Enter a valid email address"
+      }
+    },
+    {
+      "type": "HorizontalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/firstname"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/lastname"
+        }
+      ]
+    },
+    {
+      "type": "Control",
+      "scope": "#/properties/password",
+      "options": {
+        "format": "password",
+        "helper": "Minimum 8 characters with uppercase, number, and special character"
+      }
+    },
+    {
+      "type": "Control",
+      "scope": "#/properties/confirmPassword",
+      "options": {
+        "format": "password",
+        "helper": "Must match the password above"
+      }
+    },
+    {
+      "type": "HorizontalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/dateOfBirth"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/phone",
+          "options": {
+            "helper": "11-digit phone number (e.g., 12345678901)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Control",
+      "scope": "#/properties/role"
+    },
+    {
+      "type": "Control",
+      "scope": "#/properties/acceptTerms",
+      "options": {
+        "toggle": true
+      }
+    },
+    {
+      "type": "Control",
+      "scope": "#/properties/newsletter",
+      "options": {
+        "toggle": true
+      }
+    }
+  ]
+}

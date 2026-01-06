@@ -1,0 +1,358 @@
+﻿@page "/home"
+@rendermode InteractiveServer
+
+<PageTitle>JSON Schema to Blazor Forms - Advanced Implementation</PageTitle>
+
+<main style="min-height: 100vh; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 3rem 2rem;">
+    <section style="max-width: 1200px; margin: 0 auto;">
+        <!-- Header -->
+        <header style="text-align: center; margin-bottom: 3rem;">
+            <h1 style="font-size: 3rem; font-weight: 700; margin-bottom: 0.5rem; color: #2c3e50;">
+                JSON Schema to Blazor Forms
+            </h1>
+            <p style="font-size: 1.25rem; color: #555; margin-bottom: 1rem;">
+                Advanced form generation with Data Schema and UI Schema
+            </p>
+            <p style="color: #777; font-size: 0.95rem;">
+                Built with .NET 8, Blazor SSR, and JSON Forms Architecture
+            </p>
+        </header>
+
+        <!-- Implementation Cards -->
+        <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+            <!-- Legacy Implementation -->
+            <article style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s;">
+                <header style="background: #3b82f6; color: white; padding: 2rem; text-align: center;">
+                    <h2 style="margin: 0; font-size: 1.5rem;">Legacy Implementation</h2>
+                </header>
+                <div style="padding: 2rem;">
+                    <p style="margin-top: 0; color: #555;">
+                        Direct JSON Schema to form field conversion with embedded validation and real-time feedback.
+                    </p>
+                    <ul style="color: #666; margin: 1rem 0; padding-left: 1.5rem;">
+                        <li>Dynamic field rendering</li>
+                        <li>Real-time validation with visual feedback</li>
+                        <li>Green/red border indicators</li>
+                        <li>Embedded error messages</li>
+                    </ul>
+                    <a href="/advanced-demo" style="display: inline-block; padding: 0.75rem 1.5rem; background: #3b82f6; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; transition: background 0.2s;">
+                        View Advanced Demo
+                    </a>
+                </div>
+            </article>
+
+            <!-- JSON Forms Implementation -->
+            <article style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s;">
+                <header style="background: #10b981; color: white; padding: 2rem; text-align: center;">
+                    <h2 style="margin: 0; font-size: 1.5rem;">JSON Forms Architecture</h2>
+                </header>
+                <div style="padding: 2rem;">
+                    <p style="margin-top: 0; color: #555;">
+                        Follows JSON Forms specification with separate Data Schema and UI Schema for advanced customization.
+                    </p>
+                    <ul style="color: #666; margin: 1rem 0; padding-left: 1.5rem;">
+                        <li>Separated concerns (data vs. UI)</li>
+                        <li>Scope-based field resolution</li>
+                        <li>Layout control (VerticalLayout, HorizontalLayout)</li>
+                        <li>Standards-based approach</li>
+                    </ul>
+                    <a href="/jsonforms-demo" style="display: inline-block; padding: 0.75rem 1.5rem; background: #10b981; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; transition: background 0.2s;">
+                        View JSON Forms Demo
+                    </a>
+                </div>
+            </article>
+        </section>
+
+        <!-- Quick Start Section -->
+        <section style="background: white; border-radius: 8px; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 3rem;">
+            <h2 style="margin-top: 0; font-size: 1.5rem; color: #2c3e50;">Quick Comparison</h2>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f3f4f6; border-bottom: 2px solid #ddd;">
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Feature</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Legacy</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">JSON Forms</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 1rem;">Schema Format</td>
+                            <td style="padding: 1rem;">JSON Schema</td>
+                            <td style="padding: 1rem;">Data Schema + UI Schema</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 1rem;">Real-time Validation</td>
+                            <td style="padding: 1rem;">Yes (Green/Red)</td>
+                            <td style="padding: 1rem;">Yes (Extensible)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 1rem;">Layout Control</td>
+                            <td style="padding: 1rem;">Limited</td>
+                            <td style="padding: 1rem;">Full (Layouts + Controls)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 1rem;">Standards-based</td>
+                            <td style="padding: 1rem;">Custom Implementation</td>
+                            <td style="padding: 1rem;">JSON Forms Spec</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1rem;">Customization</td>
+                            <td style="padding: 1rem;">Component-level</td>
+                            <td style="padding: 1rem;">Schema-level</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Key Features Section -->
+        <section style="background: white; border-radius: 8px; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 3rem;">
+            <h2 style="margin-top: 0; font-size: 1.5rem; color: #2c3e50;">Key Features</h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h3 style="color: #3b82f6; margin-top: 0;">Legacy Implementation</h3>
+                    <ul style="color: #666;">
+                        <li>Direct JSON Schema parsing</li>
+                        <li>Inline validation feedback</li>
+                        <li>Color-coded validation states</li>
+                        <li>Automatic field type detection</li>
+                        <li>Pattern-based validation</li>
+                        <li>Nested object/array support</li>
+                        <li>Folder-based schema loading</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="color: #10b981; margin-top: 0;">JSON Forms Implementation</h3>
+                    <ul style="color: #666;">
+                        <li>Scope-based field resolution</li>
+                        <li>Separated Data &amp; UI Schemas</li>
+                        <li>Layout composability</li>
+                        <li>Extensible renderer system</li>
+                        <li>Control-based field definition</li>
+                        <li>Options-driven customization</li>
+                        <li>Standards-compliant architecture</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section style="background: #f3f4f6; border-radius: 8px; padding: 2rem; margin-bottom: 3rem;">
+            <h2 style="margin-top: 0; font-size: 1.5rem; color: #2c3e50;">Architecture Overview</h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h3 style="color: #3b82f6;">Legacy Stack</h3>
+                    <ul style="color: #555; line-height: 1.8;">
+                        <li><strong>JsonSchemaParser</strong> - Parse JSON Schema</li>
+                        <li><strong>FormValidator</strong> - Validate field values</li>
+                        <li><strong>SchemaLoaderService</strong> - Load from filesystem</li>
+                        <li><strong>DynamicFormRenderer</strong> - Render form layout</li>
+                        <li><strong>DynamicFormField</strong> - Render individual fields</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="color: #10b981;">JSON Forms Stack</h3>
+                    <ul style="color: #555; line-height: 1.8;">
+                        <li><strong>DataSchema</strong> - JSON Schema (properties &amp; validation)</li>
+                        <li><strong>UISchemaElement</strong> - UI Schema (layout &amp; controls)</li>
+                        <li><strong>JsonFormsSchemaService</strong> - Load both schemas</li>
+                        <li><strong>JsonFormsRenderer</strong> - Render UI to fields</li>
+                        <li><strong>DynamicFormRenderer</strong> - Display rendered fields</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="text-align: center; color: #666; padding-top: 2rem; border-top: 1px solid #ddd;">
+            <p style="margin: 0;">
+                Built with .NET 8 • Blazor SSR • JSON Schema Draft 7 • JSON Forms Specification
+            </p>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">
+                Visit <a href="https://jsonforms.io" style="color: #10b981; text-decoration: none;">jsonforms.io</a> for more information about JSON Forms architecture
+            </p>
+        </footer>
+    </section>
+</main>
+
+
+
+
+@* @using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@inject JsonSchemaParser SchemaParser
+
+<PageTitle>JSON Schema to Forms</PageTitle>
+
+<div style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+    <h1 style="margin-bottom: 2rem;">JSON Schema to Blazor Forms</h1>
+
+    <div style="margin-bottom: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <h3>Select Example Schema:</h3>
+            <select @onchange="LoadExampleSchema" style="width: 100%; padding: 0.5rem; margin-bottom: 1rem;">
+                <option value="">-- Choose a schema --</option>
+                <option value="contact">Contact Form</option>
+                <option value="product">Product Registration</option>
+                <option value="survey">Customer Survey</option>
+            </select>
+        </div>
+    </div>
+
+    @if (SchemaFields != null && SchemaFields.Count > 0)
+    {
+        <DynamicFormRenderer
+            FormTitle="@FormTitle"
+            FormName="dynamic-form"
+            Fields="@SchemaFields"
+            OnSubmit="@HandleFormSubmit" />
+
+        @if (SubmittedData != null)
+        {
+            <div style="margin-top: 2rem; padding: 1.5rem; background-color: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 4px;">
+                <h3>Submitted Data:</h3>
+                <pre>@System.Text.Json.JsonSerializer.Serialize(SubmittedData, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</pre>
+            </div>
+        }
+    }
+
+
+</div>
+
+@code {
+    private List<FormField>? SchemaFields;
+    private Dictionary<string, object?>? SubmittedData;
+    private string FormTitle = string.Empty;
+
+    private void LoadExampleSchema(ChangeEventArgs e)
+    {
+        var selectedSchema = e.Value?.ToString();
+        var schemaJson = selectedSchema switch
+        {
+            "contact" => GetContactSchema(),
+            "product" => GetProductSchema(),
+            "survey" => GetSurveySchema(),
+            _ => null
+        };
+
+        if (schemaJson != null)
+        {
+            var schema = SchemaParser.ParseSchema(schemaJson);
+            SchemaFields = SchemaParser.GenerateFormFields(schema);
+            FormTitle = schema.Title ?? "Dynamic Form";
+            SubmittedData = null;
+        }
+    }
+
+    private async Task HandleFormSubmit(Dictionary<string, object?> data)
+    {
+        SubmittedData = data;
+        await Task.CompletedTask;
+    }
+
+    private string GetContactSchema() => """
+        {
+          "type": "object",
+          "title": "Contact Information",
+          "description": "Please provide your contact details",
+          "properties": {
+            "firstName": {
+              "type": "string",
+              "title": "First Name",
+              "minLength": 2,
+              "maxLength": 50
+            },
+            "lastName": {
+              "type": "string",
+              "title": "Last Name",
+              "minLength": 2,
+              "maxLength": 50
+            },
+            "email": {
+              "type": "string",
+              "format": "email",
+              "title": "Email Address"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone Number",
+              "pattern": "^[+]?[(]?[0-9]{3}[)]?[-\\s.]?[0-9]{3}[-\\s.]?[0-9]{4,6}$"
+            },
+            "country": {
+              "type": "string",
+              "title": "Country",
+              "enum": ["USA", "Canada", "UK", "Australia", "Other"]
+            }
+          },
+          "required": ["firstName", "lastName", "email"]
+        }
+        """;
+
+    private string GetProductSchema() => """
+        {
+          "type": "object",
+          "title": "Product Registration",
+          "description": "Register your product for warranty",
+          "properties": {
+            "productName": {
+              "type": "string",
+              "title": "Product Name"
+            },
+            "serialNumber": {
+              "type": "string",
+              "title": "Serial Number",
+              "pattern": "^[A-Z0-9]{8,12}$"
+            },
+            "purchaseDate": {
+              "type": "string",
+              "format": "date",
+              "title": "Purchase Date"
+            },
+            "price": {
+              "type": "number",
+              "title": "Purchase Price",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "warrantyYears": {
+              "type": "integer",
+              "title": "Warranty Period (Years)",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": ["productName", "serialNumber", "purchaseDate"]
+        }
+        """;
+
+    private string GetSurveySchema() => """
+        {
+          "type": "object",
+          "title": "Customer Satisfaction Survey",
+          "description": "Help us improve by sharing your feedback",
+          "properties": {
+            "rating": {
+              "type": "integer",
+              "title": "Overall Rating",
+              "enum": [1, 2, 3, 4, 5]
+            },
+            "recommendToFriend": {
+              "type": "boolean",
+              "title": "Would you recommend us to a friend?"
+            },
+            "feedback": {
+              "type": "string",
+              "title": "Additional Feedback",
+              "description": "Please share any additional comments",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          },
+          "required": ["rating", "recommendToFriend"]
+        }
+        """;
+} *@

@@ -1,0 +1,108 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data\**" />
+    <Compile Remove="FILES\**" />
+    <Compile Remove="Helper\**" />
+    <Compile Remove="JsonSchemas\**" />
+    <Compile Remove="Middleware\**" />
+    <Compile Remove="Models\JsonForms\**" />
+    <Compile Remove="Models\Schemas\**" />
+    <Compile Remove="Schemas\auditlogmgmt\**" />
+    <Compile Remove="Schemas\authnmgmt\**" />
+    <Compile Remove="Schemas\common\**" />
+    <Compile Remove="Schemas\entities\**" />
+    <Compile Remove="Schemas\groupmgmt\**" />
+    <Compile Remove="Schemas\notificationmgmt\**" />
+    <Compile Remove="Schemas\orgmgmt\**" />
+    <Compile Remove="Schemas\policymgmt\**" />
+    <Compile Remove="Schemas\sessionmgmt\**" />
+    <Compile Remove="Schemas\usermgmt\**" />
+    <Content Remove="Data\**" />
+    <Content Remove="FILES\**" />
+    <Content Remove="Helper\**" />
+    <Content Remove="JsonSchemas\**" />
+    <Content Remove="Middleware\**" />
+    <Content Remove="Models\JsonForms\**" />
+    <Content Remove="Models\Schemas\**" />
+    <Content Remove="Schemas\auditlogmgmt\**" />
+    <Content Remove="Schemas\authnmgmt\**" />
+    <Content Remove="Schemas\common\**" />
+    <Content Remove="Schemas\entities\**" />
+    <Content Remove="Schemas\groupmgmt\**" />
+    <Content Remove="Schemas\notificationmgmt\**" />
+    <Content Remove="Schemas\orgmgmt\**" />
+    <Content Remove="Schemas\policymgmt\**" />
+    <Content Remove="Schemas\sessionmgmt\**" />
+    <Content Remove="Schemas\usermgmt\**" />
+    <EmbeddedResource Remove="Data\**" />
+    <EmbeddedResource Remove="FILES\**" />
+    <EmbeddedResource Remove="Helper\**" />
+    <EmbeddedResource Remove="JsonSchemas\**" />
+    <EmbeddedResource Remove="Middleware\**" />
+    <EmbeddedResource Remove="Models\JsonForms\**" />
+    <EmbeddedResource Remove="Models\Schemas\**" />
+    <EmbeddedResource Remove="Schemas\auditlogmgmt\**" />
+    <EmbeddedResource Remove="Schemas\authnmgmt\**" />
+    <EmbeddedResource Remove="Schemas\common\**" />
+    <EmbeddedResource Remove="Schemas\entities\**" />
+    <EmbeddedResource Remove="Schemas\groupmgmt\**" />
+    <EmbeddedResource Remove="Schemas\notificationmgmt\**" />
+    <EmbeddedResource Remove="Schemas\orgmgmt\**" />
+    <EmbeddedResource Remove="Schemas\policymgmt\**" />
+    <EmbeddedResource Remove="Schemas\sessionmgmt\**" />
+    <EmbeddedResource Remove="Schemas\usermgmt\**" />
+    <None Remove="Data\**" />
+    <None Remove="FILES\**" />
+    <None Remove="Helper\**" />
+    <None Remove="JsonSchemas\**" />
+    <None Remove="Middleware\**" />
+    <None Remove="Models\JsonForms\**" />
+    <None Remove="Models\Schemas\**" />
+    <None Remove="Schemas\auditlogmgmt\**" />
+    <None Remove="Schemas\authnmgmt\**" />
+    <None Remove="Schemas\common\**" />
+    <None Remove="Schemas\entities\**" />
+    <None Remove="Schemas\groupmgmt\**" />
+    <None Remove="Schemas\notificationmgmt\**" />
+    <None Remove="Schemas\orgmgmt\**" />
+    <None Remove="Schemas\policymgmt\**" />
+    <None Remove="Schemas\sessionmgmt\**" />
+    <None Remove="Schemas\usermgmt\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Services\JsonFormsRenderer.cs" />
+    <Compile Remove="Services\JsonFormsSchemaService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\Pages\JsonFormsDemo.razor" />
+    <Content Remove="Components\Pages\Register.razor" />
+    <Content Remove="Schemas\registerschema\register.schema.json" />
+    <Content Remove="Schemas\registerschema\register.uischema.json" />
+    <Content Remove="wwwroot\app1.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\app.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.22" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.22">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.22" />
+    <PackageReference Include="Radzen.Blazor" Version="8.4.2" />
+    <PackageReference Include="Serilog" Version="4.3.0" />
+  </ItemGroup>
+
+</Project>

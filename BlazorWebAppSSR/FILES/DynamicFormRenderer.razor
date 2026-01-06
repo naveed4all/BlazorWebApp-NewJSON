@@ -1,0 +1,960 @@
+﻿@using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@implements IAsyncDisposable
+@inject NotificationService NotificationService
+
+<RadzenCard style="padding: 2rem;">
+    @*  <EditForm Model="this" FormName="@FormName"> *@
+    <!-- Form Header -->
+    @if (!string.IsNullOrWhiteSpace(FormTitle) || !string.IsNullOrWhiteSpace(FormDescription))
+    {
+        <RadzenStack Gap="1rem" style="margin-bottom: 2rem;">
+            @if (!string.IsNullOrEmpty(FormTitle))
+            {
+                <RadzenText TextStyle="TextStyle.H3" style="margin: 0; font-weight: 600;">
+                    @FormTitle
+                </RadzenText>
+            }
+            @if (!string.IsNullOrEmpty(FormDescription))
+            {
+                <RadzenText TextStyle="TextStyle.Body2" style="color: #666; margin: 0;">
+                    @FormDescription
+                </RadzenText>
+            }
+        </RadzenStack>
+    }
+    <!-- Form Fields -->
+    <RadzenStack Gap="0rem" style="margin: 2rem 0;">
+        @if (Fields != null && Fields.Count > 0)
+        {
+            @foreach (var field in Fields)
+            {
+                <DynamicFormField Field="field" OnValidate="@OnFieldValidated" />
+            }
+        }
+        else
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Title="No Fields">
+                No form fields to display
+            </RadzenAlert>
+        }
+    </RadzenStack>
+
+    <!-- Validation Summary shows all errors before submit -->
+    @if (_validationErrors.Count > 0)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Title="Form Validation Failed"
+                     style="margin-bottom: 1.5rem;">
+            <RadzenStack Gap="0.5rem">
+                <strong>@_validationErrors.Count error(s) found:</strong>
+                @foreach (var error in _validationErrors)
+                {
+                    <div>⚠️ @error</div>
+                }
+            </RadzenStack>
+        </RadzenAlert>
+    }
+
+    <!-- Form Actions -->
+    @*   <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" style="margin-top: 2rem;">
+            <!-- Submit button disabled until all validations pass -->
+            <RadzenButton ButtonType="ButtonType.Button"
+                          Text="Submit"
+                          Icon="check_circle"
+                          ButtonStyle="ButtonStyle.Success"
+                          Click="@HandleSubmit" />
+                         @*  Disabled="@(!IsFormValid())"  @
+            <RadzenButton Click="@ResetForm"
+                          Text="Reset"
+                          Icon="refresh"
+                          ButtonStyle="ButtonStyle.Light" />
+        </RadzenStack> *@
+
+    <!-- Form Status Message -->
+    @if (!string.IsNullOrEmpty(_submitMessage))
+    {
+        <RadzenAlert AlertStyle="@_submitAlertStyle"
+                     Title="@_submitAlertTitle"
+                     style="margin-top: 1.5rem;">
+            @_submitMessage
+        </RadzenAlert>
+    }
+    @* </EditForm> *@
+</RadzenCard>
+
+@code {
+
+    /* ===================== PARAMETERS ===================== */
+
+    [Parameter] public string? FormTitle { get; set; }
+    [Parameter] public string? FormDescription { get; set; }
+    [Parameter] public List<FormField> Fields { get; set; } = new();
+
+    /* ===================== STATE ===================== */
+
+    private readonly List<string> _validationErrors = new();
+
+    [Parameter]
+    public string FormName { get; set; } = "dynamic-form";
+
+    [Parameter]
+    public EventCallback<Dictionary<string, object?>> OnSubmit { get; set; }
+
+    private FormValidator _validator = new();
+    private string? _submitMessage;
+    private AlertStyle _submitAlertStyle = AlertStyle.Info;
+    private string? _submitAlertTitle;
+
+
+    /* ===================== PUBLIC API (CALLED VIA @ref) ===================== */
+
+    /// <summary>
+    /// Validates all fields and builds form data if valid.
+    /// Parent page calls this on Submit.
+    /// </summary>
+    public Task<FormSubmitResult> SubmitAsync()
+    {
+        _validationErrors.Clear();
+
+        if (!ValidateAllFields())
+        {
+            return Task.FromResult(FormSubmitResult.Invalid(_validationErrors));
+        }
+
+        var data = BuildFormData();
+        return Task.FromResult(FormSubmitResult.Success(data));
+    }
+
+    /// <summary>
+    /// Resets form to default values.
+    /// </summary>
+    public void ResetForm()
+    {
+        ResetFieldsRecursive(Fields);
+        _validationErrors.Clear();
+        StateHasChanged();
+    }
+
+    /* ===================== VALIDATION ===================== */
+
+    private bool ValidateAllFields()
+    {
+        bool isValid = true;
+        ValidateFieldsRecursive(Fields, ref isValid);
+        return isValid;
+    }
+
+    private void ValidateFieldsRecursive(List<FormField> fields, ref bool isValid)
+    {
+        foreach (var field in fields)
+        {
+            var errors = _validator.ValidateField(field, field.Value);
+
+            field.HasBeenValidated = true;
+            field.IsValid = errors.Count == 0;
+            field.ValidationMessage = errors.FirstOrDefault();
+
+            if (errors.Count > 0)
+            {
+                isValid = false;
+                _validationErrors.AddRange(errors);
+            }
+
+            if (field.NestedFields?.Count > 0)
+                ValidateFieldsRecursive(field.NestedFields, ref isValid);
+        }
+    }
+
+    private void OnFieldValidated(FormField _)
+    {
+        // Called from DynamicFormField to refresh summary
+        StateHasChanged();
+    }
+
+    /* ===================== FORM DATA BUILD ===================== */
+
+    private Dictionary<string, object?> BuildFormData()
+    {
+        var data = new Dictionary<string, object?>();
+        BuildFormDataRecursive(Fields, data);
+        return data;
+    }
+
+    private void BuildFormDataRecursive(List<FormField> fields, Dictionary<string, object?> data)
+    {
+        foreach (var field in fields)
+        {
+            if (field.FieldType == FieldTypeConstants.Object &&
+                field.NestedFields?.Count > 0)
+            {
+                var nested = new Dictionary<string, object?>();
+                BuildFormDataRecursive(field.NestedFields, nested);
+                data[field.Name] = nested;
+            }
+            else if (field.FieldType == FieldTypeConstants.Array &&
+                     field.NestedFields?.Count > 0)
+            {
+                data[field.Name] = field.NestedFields
+                    .Select(f => f.Value)
+                    .ToList();
+            }
+            else
+            {
+                data[field.Name] = field.Value;
+            }
+        }
+    }
+
+    /* ===================== RESET ===================== */
+
+    private void ResetFieldsRecursive(List<FormField> fields)
+    {
+        foreach (var field in fields)
+        {
+            field.Value = field.DefaultValue;
+            field.IsValid = false;
+            field.HasBeenValidated = false;
+            field.ValidationMessage = null;
+
+            if (field.NestedFields?.Count > 0)
+                ResetFieldsRecursive(field.NestedFields);
+        }
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+        => await Task.CompletedTask;
+
+
+
+    #region Old Code
+
+
+    // protected override void OnParametersSet()
+    // {
+    //     if (Fields == null)
+    //         Fields = new();
+    // }
+
+    // private bool IsFormValid()
+    // {
+    //     if (Fields == null || Fields.Count == 0)
+    //         return false;
+
+    //     return IsAllFieldsValid(Fields);
+    // }
+
+    // private bool IsAllFieldsValid(List<FormField> fields)
+    // {
+    //     foreach (var field in fields)
+    //     {
+    //         // Check if required field has no value
+    //         if (field.IsRequired && string.IsNullOrEmpty(field.Value?.ToString()?.Trim()))
+    //             return false;
+
+    //         // Check validation errors
+    //         if (field.HasBeenValidated && !field.IsValid)
+    //             return false;
+
+    //         // Check nested fields recursively
+    //         if (field.NestedFields?.Count > 0)
+    //         {
+    //             if (!IsAllFieldsValid(field.NestedFields))
+    //                 return false;
+    //         }
+    //     }
+
+    //     return true;
+    // }
+
+    // private async Task HandleSubmit()
+    // {
+    //     _validationErrors.Clear();
+    //     _submitMessage = null;
+
+    //     // Validate all fields
+    //     if (!ValidateAllFields())
+    //     {
+    //         _submitMessage = $"Please correct {_validationErrors.Count} error(s) before submitting the form.";
+    //         _submitAlertStyle = AlertStyle.Danger;
+    //         _submitAlertTitle = "Validation Failed";
+
+    //         NotificationService.Notify(new NotificationMessage
+    //         {
+    //             Severity = NotificationSeverity.Error,
+    //             Summary = "Form Validation Failed",
+    //             Detail = $"{_validationErrors.Count} error(s) found",
+    //             Duration = 4000
+    //         });
+
+    //         StateHasChanged();
+    //         return;
+    //     }
+
+    //     // Build form data
+    //     var formData = BuildFormData();
+
+    //     try
+    //     {
+    //         // Submit the form without page reload
+    //         await OnSubmit.InvokeAsync(formData);
+
+    //         _submitMessage = "✓ Form submitted successfully!";
+    //         _submitAlertStyle = AlertStyle.Success;
+    //         _submitAlertTitle = "Success";
+
+    //         NotificationService.Notify(new NotificationMessage
+    //         {
+    //             Severity = NotificationSeverity.Success,
+    //             Summary = "Form Submitted",
+    //             Detail = "Your form has been submitted successfully",
+    //             Duration = 3000
+    //         });
+
+    //         // Reset form after successful submission
+    //         ResetForm();
+    //     }
+    //     catch (Exception ex)
+    //     {
+    //         _submitMessage = $"Error submitting form: {ex.Message}";
+    //         _submitAlertStyle = AlertStyle.Danger;
+    //         _submitAlertTitle = "Submission Error";
+
+    //         NotificationService.Notify(new NotificationMessage
+    //         {
+    //             Severity = NotificationSeverity.Error,
+    //             Summary = "Submission Error",
+    //             Detail = ex.Message,
+    //             Duration = 4000
+    //         });
+    //     }
+
+    //     StateHasChanged();
+    // }
+
+
+    // private bool ValidateAllFields()
+    // {
+    //     bool isValid = true;
+    //     _validationErrors.Clear();
+    //     ValidateFieldsList(Fields, ref isValid);
+    //     return isValid;
+    // }
+
+    // private void ValidateFieldsList(List<FormField> fields, ref bool isValid)
+    // {
+    //     foreach (var field in fields)
+    //     {
+    //         var errors = _validator.ValidateField(field, field.Value);
+    //         field.ValidationMessage = errors.FirstOrDefault();
+    //         field.HasBeenValidated = true;
+    //         field.IsValid = errors.Count == 0;
+
+    //         if (errors.Count > 0)
+    //         {
+    //             isValid = false;
+    //             _validationErrors.AddRange(errors);
+    //         }
+
+    //         // Validate nested fields recursively
+    //         if (field.NestedFields?.Count > 0)
+    //             ValidateFieldsList(field.NestedFields, ref isValid);
+    //     }
+    // }
+
+    // private Dictionary<string, object?> BuildFormData()
+    // {
+    //     var data = new Dictionary<string, object?>();
+    //     BuildFormDataRecursive(Fields, data);
+    //     return data;
+    // }
+
+    // private void BuildFormDataRecursive(List<FormField> fields, Dictionary<string, object?> data)
+    // {
+    //     foreach (var field in fields)
+    //     {
+    //         if (field.FieldType?.ToLowerInvariant() == "object" && field.NestedFields?.Count > 0)
+    //         {
+    //             var nestedData = new Dictionary<string, object?>();
+    //             BuildFormDataRecursive(field.NestedFields, nestedData);
+    //             data[field.Name] = nestedData;
+    //         }
+    //         else if (field.FieldType?.ToLowerInvariant() == "array" && field.NestedFields?.Count > 0)
+    //         {
+    //             var arrayItems = new List<object>();
+    //             foreach (var nestedField in field.NestedFields)
+    //             {
+    //                 arrayItems.Add(nestedField.Value ?? "");
+    //             }
+    //             data[field.Name] = arrayItems;
+    //         }
+    //         else
+    //         {
+    //             data[field.Name] = field.Value;
+    //         }
+    //     }
+    // }
+
+    // private void HandleFieldValidation(FormField field)
+    // {
+    //     StateHasChanged();
+    // }
+
+    // private void ResetForm()
+    // {
+    //     ResetFieldsList(Fields);
+    //     _submitMessage = null;
+    //     _validationErrors.Clear();
+
+    //     NotificationService.Notify(new NotificationMessage
+    //     {
+    //         Severity = NotificationSeverity.Info,
+    //         Summary = "Form Reset",
+    //         Detail = "Form has been reset to initial values",
+    //         Duration = 2000
+    //     });
+
+    //     StateHasChanged();
+    // }
+
+    // private void ResetFieldsList(List<FormField> fields)
+    // {
+    //     foreach (var field in fields)
+    //     {
+    //         field.Value = field.DefaultValue;
+    //         field.ValidationMessage = null;
+    //         field.HasBeenValidated = false;
+    //         field.IsValid = false;
+
+    //         if (field.NestedFields?.Count > 0)
+    //             ResetFieldsList(field.NestedFields);
+    //     }
+    // }
+
+    // async ValueTask IAsyncDisposable.DisposeAsync()
+    // {
+    //     await Task.CompletedTask;
+    // }
+
+
+    #endregion
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@implements IAsyncDisposable
+@inject NotificationService NotificationService
+
+<RadzenCard style="padding: 2rem;">
+    <EditForm Model="this" OnSubmit="@HandleSubmit" FormName="@FormName">
+        <!-- Form Header -->
+        <RadzenStack Gap="1rem" style="margin-bottom: 2rem;">
+            @if (!string.IsNullOrEmpty(FormTitle))
+            {
+                <RadzenText TextStyle="TextStyle.H3" style="margin: 0; font-weight: 600;">
+                    @FormTitle
+                </RadzenText>
+            }
+            @if (!string.IsNullOrEmpty(FormDescription))
+            {
+                <RadzenText TextStyle="TextStyle.Body2" style="color: #666; margin: 0;">
+                    @FormDescription
+                </RadzenText>
+            }
+        </RadzenStack>
+
+        <!-- Form Fields -->
+        <RadzenStack Gap="0rem" style="margin: 2rem 0;">
+            @if (Fields != null && Fields.Count > 0)
+            {
+                @foreach (var field in Fields)
+                {
+                    <DynamicFormField Field="field" OnValidate="@HandleFieldValidation" />
+                }
+            }
+            else
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Warning" Title="No Fields">
+                    No form fields to display
+                </RadzenAlert>
+            }
+        </RadzenStack>
+
+        <!-- Form Actions -->
+        <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" style="margin-top: 2rem;">
+            <RadzenButton ButtonType="ButtonType.Submit"
+                          Text="Submit"
+                          Icon="check_circle"
+                          ButtonStyle="ButtonStyle.Success" />
+            <RadzenButton Click="@ResetForm"
+                          Text="Reset"
+                          Icon="refresh"
+                          ButtonStyle="ButtonStyle.Light" />
+        </RadzenStack>
+
+        <!-- Form Status Message -->
+        @if (!string.IsNullOrEmpty(_submitMessage))
+        {
+            <RadzenAlert AlertStyle="@_submitAlertStyle"
+                         Title="@_submitAlertTitle"
+                         style="margin-top: 1.5rem;">
+                @_submitMessage
+            </RadzenAlert>
+        }
+
+        <!-- Validation Summary -->
+        @if (_validationErrors.Count > 0)
+        {
+            <RadzenFieldset Text="Validation Errors" style="margin-top: 1.5rem;">
+                <RadzenStack Gap="0.5rem">
+                    @foreach (var error in _validationErrors)
+                    {
+                        <RadzenAlert AlertStyle="AlertStyle.Danger">
+                            ⚠️ @error
+                        </RadzenAlert>
+                    }
+                </RadzenStack>
+            </RadzenFieldset>
+        }
+    </EditForm>
+</RadzenCard>
+
+@code {
+    [Parameter]
+    public string? FormTitle { get; set; }
+
+    [Parameter]
+    public string? FormDescription { get; set; }
+
+    [Parameter]
+    public string FormName { get; set; } = "dynamic-form";
+
+    [Parameter]
+    public List<FormField> Fields { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<Dictionary<string, object?>> OnSubmit { get; set; }
+
+    private FormValidator _validator = new();
+    private string? _submitMessage;
+    private AlertStyle _submitAlertStyle = AlertStyle.Info;
+    private string? _submitAlertTitle;
+    private List<string> _validationErrors = new();
+
+    protected override void OnParametersSet()
+    {
+        if (Fields == null)
+            Fields = new();
+    }
+
+    private async Task HandleSubmit()
+    {
+        _validationErrors.Clear();
+        _submitMessage = null;
+
+        // Validate all fields
+        if (!ValidateAllFields())
+        {
+            _submitMessage = "Please correct the errors before submitting the form.";
+            _submitAlertStyle = AlertStyle.Danger;
+            _submitAlertTitle = "Validation Failed";
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Form Validation Failed",
+                Detail = $"{_validationErrors.Count} error(s) found",
+                Duration = 4000
+            });
+
+            StateHasChanged();
+            return;
+        }
+
+        // Build form data
+        var formData = BuildFormData();
+
+        try
+        {
+            // Submit the form
+            await OnSubmit.InvokeAsync(formData);
+
+            _submitMessage = "✓ Form submitted successfully!";
+            _submitAlertStyle = AlertStyle.Success;
+            _submitAlertTitle = "Success";
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Form Submitted",
+                Detail = "Your form has been submitted successfully",
+                Duration = 3000
+            });
+        }
+        catch (Exception ex)
+        {
+            _submitMessage = $"Error submitting form: {ex.Message}";
+            _submitAlertStyle = AlertStyle.Danger;
+            _submitAlertTitle = "Submission Error";
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Submission Error",
+                Detail = ex.Message,
+                Duration = 4000
+            });
+        }
+
+        StateHasChanged();
+    }
+
+    private bool ValidateAllFields()
+    {
+        bool isValid = true;
+        _validationErrors.Clear();
+        ValidateFieldsList(Fields, ref isValid);
+        return isValid;
+    }
+
+    private void ValidateFieldsList(List<FormField> fields, ref bool isValid)
+    {
+        foreach (var field in fields)
+        {
+            var errors = _validator.ValidateField(field, field.Value);
+            field.ValidationMessage = errors.FirstOrDefault();
+            field.HasBeenValidated = true;
+            field.IsValid = errors.Count == 0;
+
+            if (errors.Count > 0)
+            {
+                isValid = false;
+                _validationErrors.AddRange(errors);
+            }
+
+            // Validate nested fields recursively
+            if (field.NestedFields?.Count > 0)
+                ValidateFieldsList(field.NestedFields, ref isValid);
+        }
+    }
+
+    private Dictionary<string, object?> BuildFormData()
+    {
+        var data = new Dictionary<string, object?>();
+        BuildFormDataRecursive(Fields, data);
+        return data;
+    }
+
+    private void BuildFormDataRecursive(List<FormField> fields, Dictionary<string, object?> data)
+    {
+        foreach (var field in fields)
+        {
+            if (field.FieldType?.ToLowerInvariant() == "object" && field.NestedFields?.Count > 0)
+            {
+                var nestedData = new Dictionary<string, object?>();
+                BuildFormDataRecursive(field.NestedFields, nestedData);
+                data[field.Name] = nestedData;
+            }
+            else if (field.FieldType?.ToLowerInvariant() == "array" && field.NestedFields?.Count > 0)
+            {
+                var arrayItems = new List<object>();
+                foreach (var nestedField in field.NestedFields)
+                {
+                    arrayItems.Add(nestedField.Value ?? "");
+                }
+                data[field.Name] = arrayItems;
+            }
+            else
+            {
+                data[field.Name] = field.Value;
+            }
+        }
+    }
+
+    private void HandleFieldValidation(FormField field)
+    {
+        StateHasChanged();
+    }
+
+    private void ResetForm()
+    {
+        ResetFieldsList(Fields);
+        _submitMessage = null;
+        _validationErrors.Clear();
+
+        NotificationService.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Info,
+            Summary = "Form Reset",
+            Detail = "Form has been reset to initial values",
+            Duration = 2000
+        });
+
+        StateHasChanged();
+    }
+
+    private void ResetFieldsList(List<FormField> fields)
+    {
+        foreach (var field in fields)
+        {
+            field.Value = field.DefaultValue;
+            field.ValidationMessage = null;
+            field.HasBeenValidated = false;
+            field.IsValid = false;
+
+            if (field.NestedFields?.Count > 0)
+                ResetFieldsList(field.NestedFields);
+        }
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        await Task.CompletedTask;
+    }
+}
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+@using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@implements IAsyncDisposable
+
+<EditForm Model="this" OnSubmit="@HandleSubmit" FormName="@FormName">
+    <div style="margin-bottom: 2rem;">
+        <header style="margin-bottom: 1.5rem;">
+            @if (!string.IsNullOrEmpty(FormTitle))
+            {
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.875rem; font-weight: 600;">@FormTitle</h2>
+            }
+            @if (!string.IsNullOrEmpty(FormDescription))
+            {
+                <p style="color: #666; margin: 0;">@FormDescription</p>
+            }
+        </header>
+        <main style="margin: 2rem 0;">
+            @if (Fields != null && Fields.Count > 0)
+            {
+                @foreach (var field in Fields)
+                {
+                    <DynamicFormField Field="field" OnValidate="@HandleFieldValidation" />
+                }
+            }
+            else
+            {
+                <div style="padding: 1rem; background-color: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px;">
+                    No fields to display
+                </div>
+            }
+        </main>
+
+        <footer style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button type="submit" style="padding: 0.75rem 1.5rem; background-color: #2563eb; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
+                    Submit
+                </button>
+                <button type="reset" @onclick="ResetForm" style="padding: 0.75rem 1.5rem; background-color: #6b7280; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
+                    Reset
+                </button>
+            </div>
+        </footer>
+        @if (!string.IsNullOrEmpty(SubmitMessage))
+        {
+            <div style="margin-top: 1rem; padding: 1rem; background-color: #d1fae5; color: #065f46; border-radius: 4px;">
+                @SubmitMessage
+            </div>
+        }
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public string? FormTitle { get; set; }
+
+    [Parameter]
+    public string? FormDescription { get; set; }
+
+    [Parameter]
+    public string FormName { get; set; } = "dynamic-form";
+
+    [Parameter]
+    public List<FormField> Fields { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<Dictionary<string, object?>> OnSubmit { get; set; }
+
+    private object FormModel { get; set; } = new();
+
+    private string? SubmitMessage { get; set; }
+    private FormValidator _validator = new();
+
+    protected override void OnParametersSet()
+    {
+        // Ensure Fields list is always available for binding
+        if (Fields == null)
+        {
+            Fields = new();
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        // This ensures we capture the values from the input elements
+        CaptureFormValues();
+
+        if (ValidateAllFields())
+        {
+            var formData = BuildFormData();
+
+            Console.WriteLine("[v0] FormData after BuildFormData:");
+            foreach (var kvp in formData)
+            {
+                Console.WriteLine($"[v0] {kvp.Key}: {kvp.Value ?? "NULL"}");
+            }
+            await OnSubmit.InvokeAsync(formData);
+            SubmitMessage = "Form submitted successfully!";
+        }
+        else
+        {
+            SubmitMessage = "Please correct the errors before submitting.";
+        }
+        StateHasChanged();
+    }
+
+    private void CaptureFormValues()
+    {
+        // The values are already in Field.Value due to @bind on inputs
+        // This method ensures all nested fields are also captured
+        Console.WriteLine("[v0] HandleSubmit called - checking field values:");
+        foreach (var field in Fields)
+        {
+            Console.WriteLine($"[v0] Field {field.Name} Value: {field.Value ?? "NULL"}");
+            if (field.NestedFields?.Count > 0)
+            {
+                CaptureNestedValues(field.NestedFields);
+            }
+        }
+    }
+
+    private void CaptureNestedValues(List<FormField> fields)
+    {
+        foreach (var field in fields)
+        {
+            Console.WriteLine($"[v0] Nested Field {field.Name} Value: {field.Value}");
+            if (field.NestedFields?.Count > 0)
+            {
+                CaptureNestedValues(field.NestedFields);
+            }
+        }
+    }
+
+
+    private void HandleFieldValidation(FormField field)
+    {
+        StateHasChanged();
+    }
+
+    private bool ValidateAllFields()
+    {
+        bool isValid = true;
+        ValidateFieldsList(Fields, ref isValid);
+        return isValid;
+    }
+
+    private void ValidateFieldsList(List<FormField> fields, ref bool isValid)
+    {
+        foreach (var field in fields)
+        {
+            Console.WriteLine($"[v0] Validating {field.Name} with value: {field.Value}");
+            var errors = _validator.ValidateField(field, field.Value);
+            field.ValidationMessage = errors.FirstOrDefault();
+            if (errors.Count > 0)
+                isValid = false;
+
+            if (field.NestedFields?.Count > 0)
+                ValidateFieldsList(field.NestedFields, ref isValid);
+        }
+    }
+
+    private Dictionary<string, object?> BuildFormData()
+    {
+        var data = new Dictionary<string, object?>();
+        BuildFormDataRecursive(Fields, data);
+        return data;
+    }
+
+    private void BuildFormDataRecursive(List<FormField> fields, Dictionary<string, object?> data)
+    {
+        foreach (var field in fields)
+        {
+            data[field.Name] = field.Value;
+
+            if (field.NestedFields?.Count > 0 && field.FieldType == "object")
+            {
+                var nestedData = new Dictionary<string, object?>();
+                BuildFormDataRecursive(field.NestedFields, nestedData);
+                data[field.Name] = System.Text.Json.JsonSerializer.Serialize(nestedData);
+                //nestedData;
+            }
+        }
+    }
+
+    private void ResetForm()
+    {
+        ResetFieldsList(Fields);
+        SubmitMessage = null;
+        StateHasChanged();
+    }
+
+    private void ResetFieldsList(List<FormField> fields)
+    {
+        foreach (var field in fields)
+        {
+            field.Value = field.DefaultValue;
+            field.ValidationMessage = null;
+            if (field.NestedFields?.Count > 0)
+                ResetFieldsList(field.NestedFields);
+        }
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        await Task.CompletedTask;
+    }
+} *@

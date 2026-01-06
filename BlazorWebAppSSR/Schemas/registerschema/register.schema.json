@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": "object",
+  "title": "User Registration",
+  "description": "Comprehensive user registration form with validation",
+  "properties": {
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email Address",
+      "description": "Your primary email address",
+      "minLength": 6,
+      "maxLength": 254,
+      "examples": [ "user@example.com" ]
+    },
+    "firstname": {
+      "type": "string",
+      "title": "First Name",
+      "description": "Your given name",
+      "minLength": 2,
+      "maxLength": 50,
+      "pattern": "^[a-zA-Z\\s'-]+$"
+    },
+    "lastname": {
+      "type": "string",
+      "title": "Last Name",
+      "description": "Your family name",
+      "minLength": 2,
+      "maxLength": 50,
+      "pattern": "^[a-zA-Z\\s'-]+$"
+    },
+    "password": {
+      "type": "string",
+      "title": "Password",
+      "description": "Strong password (min 8 chars, 1 uppercase, 1 number, 1 special)",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).*$"
+    },
+    "confirmPassword": {
+      "type": "string",
+      "title": "Confirm Password",
+      "description": "Re-enter your password for confirmation",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone Number",
+      "description": "11-digit phone number",
+      "pattern": "^[0-9]{11}$"
+    },
+    "dateOfBirth": {
+      "type": "string",
+      "format": "date",
+      "title": "Date of Birth",
+      "description": "Your date of birth"
+    },
+    "role": {
+      "type": "string",
+      "title": "User Role",
+      "description": "Select your account role",
+      "enum": [ "Admin", "User", "Moderator" ],
+      "default": "User"
+    },
+    "acceptTerms": {
+      "type": "boolean",
+      "title": "Accept Terms & Conditions",
+      "description": "I agree to the terms and conditions",
+      "default": false
+    },
+    "newsletter": {
+      "type": "boolean",
+      "title": "Subscribe to Newsletter",
+      "description": "Receive updates and news via email",
+      "default": true
+    }
+  },
+  "required": [ "email", "password", "confirmPassword", "firstname", "lastname", "acceptTerms" ],
+  "additionalProperties": false
+}

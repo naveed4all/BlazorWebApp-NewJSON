@@ -1,0 +1,266 @@
+﻿html,
+body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f3f4f6;
+    color: #1f2937;
+    margin: 0;
+    padding: 0;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="url"],
+select,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    font-family: inherit;
+}
+
+.form-field {
+    margin-bottom: 1.5rem;
+}
+
+fieldset {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+legend {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+/* Add validation state styling for form inputs */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="url"],
+select {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    /* Valid input styling */
+    input:valid,
+    select:valid {
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    /* Invalid input styling */
+    input:invalid:not(:placeholder-shown),
+    select:invalid:not(:placeholder-shown) {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    /* Focus state */
+    input:focus,
+    select:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+/* Add Radzen component-specific styling for consistent form appearance */
+.rz-textbox,
+.rz-email,
+.rz-password,
+.rz-numeric,
+.rz-dropdown,
+.rz-datepicker {
+    font-family: inherit;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    /* Radzen input focus state */
+    .rz-textbox:focus,
+    .rz-email:focus,
+    .rz-password:focus,
+    .rz-numeric:focus,
+    .rz-dropdown:focus,
+    .rz-datepicker:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        border-color: #3b82f6;
+    }
+
+/* Radzen button styling override */
+.rz-button {
+    font-family: inherit;
+    transition: all 0.3s ease;
+}
+
+.rz-button-primary {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+    .rz-button-primary:hover {
+        background-color: #1d4ed8;
+        border-color: #1d4ed8;
+    }
+
+.rz-button-secondary {
+    background-color: #6b7280;
+    border-color: #6b7280;
+}
+
+    .rz-button-secondary:hover {
+        background-color: #4b5563;
+        border-color: #4b5563;
+    }
+
+/* Toast notification styling */
+.rz-notification-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+}
+
+.rz-notification {
+    margin-bottom: 0.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+}
+
+/* Success notification */
+.rz-notification-success {
+    background-color: #d1fae5;
+    border-color: #10b981;
+    color: #065f46;
+}
+
+/* Error notification */
+.rz-notification-error {
+    background-color: #fee2e2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+}
+
+/* Warning notification */
+.rz-notification-warning {
+    background-color: #fef3c7;
+    border-color: #f59e0b;
+    color: #78350f;
+}
+
+/* Info notification */
+.rz-notification-info {
+    background-color: #dbeafe;
+    border-color: #0284c7;
+    color: #0c4a6e;
+}
+
+/* Fieldset styling for nested objects/arrays */
+fieldset {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #f9fafb;
+}
+
+    fieldset legend {
+        padding: 0 0.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+/* Form section styling */
+section {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Article message styling */
+article {
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+    /* Success article */
+    article.success {
+        background-color: #d1fae5;
+        border: 1px solid #10b981;
+        border-left: 4px solid #10b981;
+        color: #065f46;
+    }
+
+    /* Error article */
+    article.error {
+        background-color: #fee2e2;
+        border: 1px solid #ef4444;
+        border-left: 4px solid #ef4444;
+        color: #7f1d1d;
+    }
+
+    /* Info article */
+    article.info {
+        background-color: #dbeafe;
+        border: 1px solid #0284c7;
+        border-left: 4px solid #0284c7;
+        color: #0c4a6e;
+    }
+
+    /* Warning article */
+    article.warning {
+        background-color: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-left: 4px solid #f59e0b;
+        color: #78350f;
+    }
+
+/* Form footer button group */
+footer {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* Output (validation message) styling */
+output {
+    display: block;
+    color: #dc2626;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+/* Label styling */
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #1f2937;
+}
+
+    label span {
+        color: #dc2626;
+    }
+
+/* Aside (description) styling */
+aside {
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}

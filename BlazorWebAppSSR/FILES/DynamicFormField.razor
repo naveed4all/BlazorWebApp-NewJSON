@@ -1,0 +1,1747 @@
+﻿@using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@inject ToastService ToastService
+@inject NotificationService NotificationService
+
+<RadzenStack Gap="0.5rem" style="margin-bottom: 1.5rem;">
+    <!-- Label -->
+    @if (!string.IsNullOrEmpty(Field.Label))
+    {
+        <RadzenLabel Text="@($"{Field.Label}{(Field.IsRequired ? "*" : "")}")"
+                     Component="@Field.Name"
+                     style="font-weight: 500; color: var(--rz-text-color);" />
+    }
+
+    <!-- Description -->
+    @if (!string.IsNullOrEmpty(Field.Description))
+    {
+        <small style="color: #666; display: block; margin-top: -0.25rem;">
+            @Field.Description
+        </small>
+    }
+
+    <!-- Field Type Rendering -->
+    @{
+        string fieldType = (Field.FieldType ?? "text").ToLowerInvariant();
+    }
+
+    @switch (fieldType)
+    {
+        <!-- Text Input -->
+        case "text":
+            <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"
+                           @bind-Value="@_stringValue"
+                           Placeholder="@Field.Label"
+                           MaxLength="@(Field.MaxLength ?? 0)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @bind-Value:after="@OnFieldBlur"
+                           Change="@OnFieldChange" />
+
+           @*  <RadzenTextBox Value="Field.Value"
+                           Name="@Field.Name"
+                           Style="width:100%"
+                           Change="@(args => OnValueChanged(args))"
+                           @bind-Value:after="@OnValueBlur"
+                           InputAttributes="Field.Attributes" /> *@
+
+            <RadzenTextBox id="@Field.Name"
+                           Value="@StringValue"
+                           ValueChanged="OnStringChanged"
+                           Name="@Field.Name"
+                           Placeholder="@Field.Label"
+                           MaxLength="@(Field.MaxLength ?? 0)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           InputAttributes="Field.Attributes" />
+
+            @if (Field.HasBeenValidated && !Field.IsValid)
+            {
+                <small class="rz-text-danger">@Field.ValidationMessage</small>
+            }
+            break;
+
+        <!-- Email Input -->
+        case "email":
+           @*  <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"
+                           InputMode="InputMode.Email"
+                           @bind-Value="@_stringValue"
+                           Placeholder="user@example.com"
+                           MaxLength="@(Field.MaxLength ?? 254)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @bind-Value:after="@OnFieldBlur"
+                           Change="@OnFieldChange" /> *@
+@* 
+                           <RadzenTextBox Value="Field.Value"
+                           Name="@Field.Name"
+                           Style="width:100%"
+                           Change="@(args => OnValueChanged(args))"
+                           @bind-Value:after="@OnValueBlur"
+                           InputAttributes="Field.Attributes" /> *@
+
+            <RadzenTextBox id="@Field.Name" 
+                           Value="@StringValue"
+                           ValueChanged="OnStringChanged"
+                           Name="@Field.Name"
+                           Placeholder="user@example.com"
+                           MaxLength="@(Field.MaxLength ?? 254)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           InputAttributes="Field.Attributes" />
+            break;
+
+        <!-- Password Input -->
+        case "password":
+           @*  <RadzenPassword id="@Field.Name"
+                            Name="@Field.Name"
+                            @bind-Value="@_stringValue"
+                            Placeholder="Enter password"
+                            MaxLength="@(Field.MaxLength ?? 128)"
+                            Disabled="@Field.IsReadOnly"
+                            Style="@GetFieldStyle()"
+                            @oninput="@OnTextInput"
+                            @bind-Value:after="@OnFieldBlur"
+                            Change="@OnFieldChange" /> *@
+
+            <RadzenTextBox Value="@StringValue"
+                           id="@Field.Name"
+                           ValueChanged="OnStringChanged"
+                           Name="@Field.Name"
+                           Placeholder="Enter password"
+                           MaxLength="@(Field.MaxLength ?? 128)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           InputAttributes="Field.Attributes" />
+            break;
+
+        <!-- URL Input -->
+        case "url":
+          @*   <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"
+                           InputMode="InputMode.Url"
+                           @bind-Value="@_stringValue"
+                           Placeholder="https://example.com"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @bind-Value:after="@OnFieldBlur"
+                           Change="@OnFieldChange" /> *@
+
+            <RadzenTextBox id="@Field.Name"
+                           Value="@StringValue"
+                           ValueChanged="OnStringChanged"
+                           Name="@Field.Name"
+                           InputMode="InputMode.Url"
+                           Placeholder="https://example.com"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           InputAttributes="Field.Attributes" />
+            break;
+
+        <!-- Phone Input - added specific type for phone pattern matching-->
+         @*case "phone":
+            <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"                           
+                           @bind-Value="@_stringValue"
+                           Placeholder="@(Field.Pattern ?? "Enter phone number")"
+                           MaxLength="@(Field.MaxLength ?? 20)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @onblur="@OnFieldBlur"
+                           Change="@OnFieldChange" />
+            break; 
+        case "phone":
+        case "tel":
+            <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"                          
+                           @bind-Value="@_stringValue"
+                           Placeholder="@Field.Label"
+                           MaxLength="@(Field.MaxLength ?? 0)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @bind-Value:after="@OnFieldBlur"
+                           Change="@OnFieldChange"
+                           InputAttributes="@(new Dictionary<string, object>
+                                  {
+                                      { "inputmode", "numeric" }
+                                  })" />
+            break;*@
+
+        <!-- Number Input -->
+        case "number":
+        case "integer":
+           @*  <RadzenNumeric id="@Field.Name"
+                           Name="@Field.Name"
+                           @bind-Value="@_numericValue"
+                           Placeholder="0"
+                           Min="@Field.Minimum"
+                           Max="@Field.Maximum"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnNumericInput"
+                           @onblur="@OnFieldBlur"
+                           Change="@OnNumericFieldChange" /> *@
+
+            <RadzenNumeric TValue="decimal?"
+                           id="@Field.Name"
+                           Value="@DecimalValue"
+                           ValueChanged="OnDecimalChanged"
+                           Name="@Field.Name"
+                           Placeholder="0"
+                           Min="@Field.Minimum"
+                           Max="@Field.Maximum"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()" />
+            break;
+
+        <!-- Checkbox -->
+        case "checkbox":
+           @*  <RadzenCheckBox id="@Field.Name"
+                            Name="@Field.Name"
+                            @bind-Value="@_booleanValue"
+                            Disabled="@Field.IsReadOnly"
+                            TValue="bool"
+                            Change="@OnCheckboxChange" /> *@
+
+            <RadzenCheckBox TValue="bool"
+                            id="@Field.Name"
+                            Value="@BoolValue"
+                            ValueChanged="OnBoolChanged"
+                            Name="@Field.Name" 
+                            Disabled="@Field.IsReadOnly" />
+            @if (!string.IsNullOrEmpty(Field.Label))
+            {
+                <RadzenLabel Text="@Field.Label" Style="margin-left: 0.5rem; font-weight: normal;" />
+            }
+            break;
+
+        <!-- Date Input -->
+        case "date":
+          @*   <RadzenDatePicker id="@Field.Name"
+                              Name="@Field.Name"
+                              @bind-Value="@_dateValue"
+                              DateFormat="yyyy-MM-dd"
+                              Placeholder="YYYY-MM-DD"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              @onblur="@OnFieldBlur"
+                              Change="@OnDateChange" />
+ *@
+            <RadzenDatePicker TValue="DateTime ?"
+                              id="@Field.Name"
+                              Value="@DateValue"
+                              DateFormat="yyyy-MM-dd"
+                              Placeholder="YYYY-MM-DD"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              ValueChanged="OnDateChanged"
+                              Name="@Field.Name" />
+            break;
+
+        <!-- DateTime Input -->
+        case "datetime":
+        case "date-time":
+           @*  <RadzenDatePicker id="@Field.Name"
+                              Name="@Field.Name"
+                              @bind-Value="@_dateValue"
+                              ShowTime="true"
+                              DateFormat="yyyy-MM-dd HH:mm:ss"
+                              Placeholder="YYYY-MM-DD HH:MM:SS"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              @onblur="@OnFieldBlur"
+                              Change="@OnDateChange" /> *@
+
+            <RadzenDatePicker TValue="DateTime ?"
+                              id="@Field.Name"
+                              Value="@DateValue"
+                              ValueChanged="OnDateChanged"
+                              Name="@Field.Name"
+                              ShowTime="true"
+                              DateFormat="yyyy-MM-dd HH:mm:ss"
+                              Placeholder="YYYY-MM-DD HH:MM:SS"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()" />
+            break;
+
+        <!-- Time Input -->
+        case "time":
+          @*   <RadzenDatePicker id="@Field.Name"
+                              Name="@Field.Name"
+                              @bind-Value="@_dateValue"
+                              TimeOnly="true"
+                              DateFormat="HH:mm:ss"
+                              Placeholder="HH:MM:SS"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              @onblur="@OnFieldBlur"
+                              Change="@OnDateChange" /> *@
+
+
+            <RadzenDatePicker TValue="DateTime ?"
+                              id="@Field.Name"
+                              Value="@DateValue"
+                              TimeOnly="true"
+                              DateFormat="HH:mm:ss"
+                              Placeholder="HH:MM:SS"
+                              Disabled="@Field.IsReadOnly"
+                              ValueChanged="OnDateChanged"
+                              Name="@Field.Name"                              
+                              Style="@GetFieldStyle()" />
+            break;
+
+        <!-- Dropdown/Select with AllowedValues -->
+       @* case "select" when Field.AllowedValues?.Count > 0:
+        case "dropdown" when Field.AllowedValues?.Count > 0:
+             <RadzenDropDown id="@Field.Name"
+                            Name="@Field.Name"
+                            @bind-Value="@_stringValue"
+                            Data="@Field.AllowedValues"
+                            Placeholder="Select an option"
+                            Disabled="@Field.IsReadOnly"
+                            Style="@GetFieldStyle()"
+                            @onblur="@OnFieldBlur"
+                            Change="@OnFieldChange" />
+
+
+            <RadzenDropDown TValue="string"
+                            Data="@Field.AllowedValues"
+                            Value="@StringValue"
+                            ValueChanged="OnStringChanged"
+                            Name="@Field.Name"
+                            Style="width:100%" />
+
+            break; *@
+
+        case "select" when Field.AllowedValues?.Count > 0 & Field.EnumValueType == typeof(int):
+        case "dropdown" when Field.AllowedValues?.Count > 0 & Field.EnumValueType == typeof(int):
+            <RadzenDropDown TValue="int"
+                            id="@Field.Name"
+                            Data="@IntOptions"
+                            Value="@IntValue"
+                            ValueChanged="OnIntChanged"
+                            Name="@Field.Name"
+                            Style="width:100%" />
+            break;
+
+        case "select" when Field.AllowedValues?.Count > 0:
+        case "dropdown" when Field.AllowedValues?.Count > 0:
+            <RadzenDropDown TValue="string"
+                            id="@Field.Name"
+                            Data="@Field.AllowedValues"
+                            Value="@StringValue"
+                            ValueChanged="OnStringChanged"
+                            Name="@Field.Name"
+                            Style="width:100%" />
+            break;
+
+        <!-- Array/Object Fields -->
+        case "array":
+            <RadzenFieldset Text="@(Field.Label ?? "Array")" Style="margin-bottom: 1rem;">
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    @foreach (var nestedField in Field.NestedFields)
+                    {
+                        <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                    }
+                }
+                else
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Info" Title="Info">
+                        No items in array
+                    </RadzenAlert>
+                }
+            </RadzenFieldset>
+            break;
+
+        case "object":
+            <RadzenFieldset Text="@(Field.Label ?? "Object")" Style="margin-bottom: 1rem;">
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    @foreach (var nestedField in Field.NestedFields)
+                    {
+                        <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                    }
+                }
+                else
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Info" Title="Info">
+                        No properties in object
+                    </RadzenAlert>
+                }
+            </RadzenFieldset>
+            break;
+
+        <!-- Unsupported Type -->
+        default:
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Title="Unsupported Field Type">
+                The field type "@fieldType" is not supported
+            </RadzenAlert>
+            break;
+    }
+
+    <!-- Constraint Help Text -->
+    @if (_validator.HasFieldConstraints(Field))
+    {
+        <small style="color: #999; font-style: italic;">
+            📋 @_validator.GetConstraintDescription(Field)
+        </small>
+    }
+
+    <!-- Validation Messages -->
+    @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+    {
+        <div style="padding: 0.5rem; background-color: #fee; border-left: 3px solid #dc2626; border-radius: 2px;">
+            <span style="color: #991b1b; font-weight: 500;">⚠️ @Field.ValidationMessage</span>
+        </div>
+    }
+    else if (Field.HasBeenValidated && Field.IsValid && !string.IsNullOrEmpty(Field.Value?.ToString()))
+    {
+        <div style="padding: 0.5rem; background-color: #efe; border-left: 3px solid #10b981; border-radius: 2px;">
+            <span style="color: #065f46; font-weight: 500;">✓ Valid</span>
+        </div>
+    }
+</RadzenStack>
+
+@code {
+
+    /* ===================== PARAMETERS ===================== */
+
+    [Parameter] public FormField Field { get; set; } = default!;
+    [Parameter] public EventCallback<FormField> OnValidate { get; set; }
+
+    // [Parameter]
+    // public FormField Field { get; set; } = null!; 
+
+    /* ===================== TYPED PROXIES ===================== */
+    // These FIX all object ↔ Radzen binding errors
+
+    private string? StringValue
+    {
+        get => Field.Value?.ToString();
+        set => Field.Value = value;
+    }
+
+    private decimal? DecimalValue
+    {
+        get => Field.Value as decimal?;
+        set => Field.Value = value;
+    }
+
+    private bool BoolValue
+    {
+        get => Field.Value is bool b && b;
+        set => Field.Value = value;
+    }
+
+    private DateTime? DateValue
+    {
+        get => Field.Value as DateTime?;
+        set => Field.Value = value;
+    }
+       
+    [Inject] FormValidator Validator { get; set; } = default!;
+
+    private FormValidator _validator = new();
+
+    private string? _stringValue = string.Empty;
+    private decimal? _numericValue;
+    private bool _booleanValue;
+    private DateTime? _dateValue;
+
+    //protected override void OnParametersSet()
+    protected override void OnInitialized()
+    {
+        InitializeFieldValue();
+    }
+
+    private void InitializeFieldValue()
+    {
+        switch (Field.FieldType?.ToLowerInvariant())
+        {
+            case "text":
+            case "email":
+            case "password":
+            case "url":
+            case "phone":
+            case "tel":
+                _stringValue = Field.Value?.ToString();
+                break;
+
+            case "number":
+            case "integer":
+                if (decimal.TryParse(Field.Value?.ToString(), out var decVal))
+                    _numericValue = decVal;
+                break;
+
+            case "checkbox":
+                _booleanValue = Field.Value is true || (Field.Value?.ToString()?.ToLower() == "true");
+                break;
+
+            case "date":
+            case "datetime":
+            case "date-time":
+            case "time":
+                if (Field.Value is DateTime dt)
+                    _dateValue = dt;
+                else if (DateTime.TryParse(Field.Value?.ToString(), out var parsedDt))
+                    _dateValue = parsedDt;
+                break;
+
+            case "select":
+            case "dropdown":
+                _stringValue = Field.Value?.ToString();
+                break;
+        }
+    }
+
+    // added on 02 Jan 2026
+    /* ===================== CHANGE HANDLERS ===================== */
+
+    private async Task OnStringChanged(string? value)
+    {
+        Field.Value = value;
+        Validate();
+        await OnValidate.InvokeAsync(Field);
+    }
+
+    private async Task OnDecimalChanged(decimal? value)
+    {
+        Field.Value = value;
+        Validate();
+        await OnValidate.InvokeAsync(Field);
+    }
+
+    private async Task OnBoolChanged(bool value)
+    {
+        Field.Value = value;
+        Validate();
+        await OnValidate.InvokeAsync(Field);
+    }
+
+    private async Task OnDateChanged(DateTime? value)
+    {
+        Field.Value = value;
+        Validate();
+        await OnValidate.InvokeAsync(Field);
+    }   
+
+    private void OnValueChanged(object value)
+    {
+        Field.Value = value;
+        Validate();
+    }
+
+    private void OnValueBlur()
+    {
+        Validate();
+    }    
+
+    private int IntValue
+    {
+        get => Field.Value is int i ? i : 0;
+        set => Field.Value = value;
+    }
+
+    private IEnumerable<int> IntOptions =>
+        Field.AllowedValues?
+            .Select(v => int.TryParse(v, out var i) ? i : 0)
+            .ToList()
+        ?? Enumerable.Empty<int>();
+
+
+    /* ===================== VALIDATION ===================== */
+
+    private void Validate()
+    {
+        var errors = Validator.ValidateField(Field, Field.Value);
+
+        Field.HasBeenValidated = true;
+        Field.IsValid = errors.Count == 0;
+        Field.ValidationMessage = errors.FirstOrDefault();
+    }
+
+    // added on 02 Jan 2026
+
+    private async Task OnTextInput(ChangeEventArgs e)
+    {
+        _stringValue = e.Value?.ToString();
+        Field.Value = _stringValue;
+    }
+
+    private async Task OnNumericInput(ChangeEventArgs e)
+    {
+        if (decimal.TryParse(e.Value?.ToString(), out var value))
+        {
+            _numericValue = value;
+            Field.Value = value;
+        }
+    }
+
+    private EventCallback<decimal?> OnNumericFieldChange => EventCallback.Factory.Create<decimal?>(this, async value =>
+   {
+       _numericValue = value;
+       Field.Value = value;
+       await ValidateField();
+   });
+
+    private async Task OnNumericChange(decimal? value)
+    {
+        _numericValue = value;
+        Field.Value = value;
+        await ValidateField();
+    }
+
+    private async Task OnCheckboxChange(bool value)
+    {
+        _booleanValue = value;
+        Field.Value = value;
+        await ValidateField();
+    }
+
+    private async Task OnDateChange(DateTime? value)
+    {
+        _dateValue = value;
+        Field.Value = value;
+        await ValidateField();
+    }
+
+    private async Task OnFieldBlur()
+    {
+        await ValidateField();
+    }
+
+    private async Task OnFieldChange()
+    {
+        await ValidateField();
+    }
+
+    private async Task OnIntChanged(int value)
+    {
+        Field.Value = value;
+        Validate();
+        await OnValidate.InvokeAsync(Field);
+    }
+
+    private async Task ValidateField()
+    {
+        var errors = _validator.ValidateField(Field, Field.Value);
+        Field.ValidationMessage = errors.FirstOrDefault();
+        Field.HasBeenValidated = true;
+        Field.IsValid = errors.Count == 0;
+
+        await OnValidate.InvokeAsync(Field);
+        StateHasChanged();
+    }
+
+    private string GetFieldStyle()
+    {
+        var style = "width: 100%; padding: 0.5rem; border: 1px solid;";
+
+        if (!Field.HasBeenValidated)
+            return style + " border-color: #d1d5db;";
+
+        if (!string.IsNullOrEmpty(Field.ValidationMessage))
+            return style + " border-color: #dc2626; border-width: 2px;";
+
+        if (Field.IsValid && !string.IsNullOrEmpty(Field.Value?.ToString()))
+            return style + " border-color: #10b981; border-width: 2px;";
+
+        return style + " border-color: #d1d5db;";
+    }
+
+
+
+    /* ===================== RENDER OPTIMIZATION ===================== */
+
+    protected override bool ShouldRender()
+    {
+        // Prevent unnecessary re-renders
+        return !Field.HasBeenValidated || !Field.IsValid;
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+
+@using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@inject ToastService ToastService
+@inject NotificationService NotificationService
+
+<RadzenStack Gap="0.5rem" style="margin-bottom: 1.5rem;">
+    <!-- Label -->
+    @if (!string.IsNullOrEmpty(Field.Label))
+    {
+        <RadzenLabel Text="@($"{Field.Label}{(Field.IsRequired ? "*" : "")}")"
+                     Component="@Field.Name"
+                     style="font-weight: 500; color: var(--rz-text-color);" />
+    }
+
+    <!-- Description -->
+    @if (!string.IsNullOrEmpty(Field.Description))
+    {
+        <small style="color: #666; display: block; margin-top: -0.25rem;">
+            @Field.Description
+        </small>
+    }
+
+    <!-- Field Type Rendering -->
+    @{
+        string fieldType = (Field.FieldType ?? "text").ToLowerInvariant();
+    }
+
+    @switch (fieldType)
+    {
+        <!-- Text Input -->
+        case "text":
+            <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"
+                           @bind-Value="@_stringValue"
+                           Placeholder="@Field.Label"
+                           MaxLength="@(Field.MaxLength ?? 0)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @onblur="@OnFieldBlur"
+                           Change="@OnFieldChange" />
+            break;
+
+        <!-- Email Input -->
+        case "email":
+            <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"
+                           InputMode="InputMode.Email"
+                           @bind-Value="@_stringValue"
+                           Placeholder="user@example.com"
+                           MaxLength="@(Field.MaxLength ?? 254)"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @onblur="@OnFieldBlur"
+                           Change="@OnFieldChange" />
+            break;
+
+        <!-- Password Input -->
+        case "password":
+            <RadzenPassword id="@Field.Name"
+                            Name="@Field.Name"
+                            @bind-Value="@_stringValue"
+                            Placeholder="Enter password"
+                            MaxLength="@(Field.MaxLength ?? 128)"
+                            Disabled="@Field.IsReadOnly"
+                            Style="@GetFieldStyle()"
+                            @oninput="@OnTextInput"
+                            @onblur="@OnFieldBlur"
+                            Change="@OnFieldChange" />
+            break;
+
+        <!-- URL Input -->
+        case "url":
+            <RadzenTextBox id="@Field.Name"
+                           Name="@Field.Name"
+                           InputMode="InputMode.Url"
+                           @bind-Value="@_stringValue"
+                           Placeholder="https://example.com"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnTextInput"
+                           @onblur="@OnFieldBlur"
+                           Change="@OnFieldChange" />
+            break;
+
+        <!-- Number Input -->
+        case "number":
+        case "integer":
+            <RadzenNumeric id="@Field.Name"
+                           Name="@Field.Name"
+                           @bind-Value="@_numericValue"
+                           Placeholder="0"
+                           Min="@Field.Minimum"
+                           Max="@Field.Maximum"
+                           Disabled="@Field.IsReadOnly"
+                           Style="@GetFieldStyle()"
+                           @oninput="@OnNumericInput"
+                           @onblur="@OnFieldBlur"
+                           Change="@OnNumericFieldChange" />
+                         @*   @onchange="@OnNumericChange" /> @
+            break;
+
+        <!-- Checkbox -->
+        case "checkbox":
+            <RadzenCheckBox id="@Field.Name"
+                            Name="@Field.Name"
+                            @bind-Value="@_booleanValue"
+                            Disabled="@Field.IsReadOnly"
+                            TValue="bool"
+                            Change="@OnCheckboxChange" />
+            @if (!string.IsNullOrEmpty(Field.Label))
+            {
+                <RadzenLabel Text="@Field.Label" Style="margin-left: 0.5rem; font-weight: normal;" />
+            }
+            break;
+
+        <!-- Date Input -->
+        case "date":
+            <RadzenDatePicker id="@Field.Name"
+                              Name="@Field.Name"
+                              @bind-Value="@_dateValue"
+                              DateFormat="yyyy-MM-dd"
+                              Placeholder="YYYY-MM-DD"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              @onblur="@OnFieldBlur"
+                              Change="@OnDateChange" />
+            break;
+
+        <!-- DateTime Input -->
+        case "datetime":
+        case "date-time":
+            <RadzenDatePicker id="@Field.Name"
+                              Name="@Field.Name"
+                              @bind-Value="@_dateValue"
+                              ShowTime="true"
+                              DateFormat="yyyy-MM-dd HH:mm:ss"
+                              Placeholder="YYYY-MM-DD HH:MM:SS"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              @onblur="@OnFieldBlur"
+                              Change="@OnDateChange" />
+            break;
+
+        <!-- Time Input -->
+        case "time":
+            <RadzenDatePicker id="@Field.Name"
+                              Name="@Field.Name"
+                              @bind-Value="@_dateValue"
+                              TimeOnly="true"
+                              DateFormat="HH:mm:ss"
+                              Placeholder="HH:MM:SS"
+                              Disabled="@Field.IsReadOnly"
+                              Style="@GetFieldStyle()"
+                              @onblur="@OnFieldBlur"
+                              Change="@OnDateChange" />
+            break;
+
+        <!-- Dropdown/Select with AllowedValues -->
+        case "select" when Field.AllowedValues?.Count > 0:
+        case "dropdown" when Field.AllowedValues?.Count > 0:
+            <RadzenDropDown id="@Field.Name"
+                            Name="@Field.Name"
+                            @bind-Value="@_stringValue"
+                            Data="@Field.AllowedValues"
+                            Placeholder="Select an option"
+                            Disabled="@Field.IsReadOnly"
+                            Style="@GetFieldStyle()"
+                            @onblur="@OnFieldBlur"
+                            Change="@OnFieldChange" />
+            break;
+
+        <!-- Array/Object Fields -->
+        case "array":
+            <RadzenFieldset Text="@(Field.Label ?? "Array")" Style="margin-bottom: 1rem;">
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    @foreach (var nestedField in Field.NestedFields)
+                    {
+                        <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                    }
+                }
+                else
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Info" Title="Info">
+                        No items in array
+                    </RadzenAlert>
+                }
+            </RadzenFieldset>
+            break;
+
+        case "object":
+            <RadzenFieldset Text="@(Field.Label ?? "Object")" Style="margin-bottom: 1rem;">
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    @foreach (var nestedField in Field.NestedFields)
+                    {
+                        <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                    }
+                }
+                else
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Info" Title="Info">
+                        No properties in object
+                    </RadzenAlert>
+                }
+            </RadzenFieldset>
+            break;
+
+        <!-- Unsupported Type -->
+        default:
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Title="Unsupported Field Type">
+                The field type "@fieldType" is not supported
+            </RadzenAlert>
+            break;
+    }
+
+    <!-- Constraint Help Text -->
+    @if (_validator.HasFieldConstraints(Field))
+    {
+        <small style="color: #999; font-style: italic;">
+            📋 @_validator.GetConstraintDescription(Field)
+        </small>
+    }
+
+    <!-- Validation Messages -->
+    @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+    {
+        <div style="padding: 0.5rem; background-color: #fee; border-left: 3px solid #dc2626; border-radius: 2px;">
+            <span style="color: #991b1b; font-weight: 500;">⚠️ @Field.ValidationMessage</span>
+        </div>
+    }
+    else if (Field.HasBeenValidated && Field.IsValid && !string.IsNullOrEmpty(Field.Value?.ToString()))
+    {
+        <div style="padding: 0.5rem; background-color: #efe; border-left: 3px solid #10b981; border-radius: 2px;">
+            <span style="color: #065f46; font-weight: 500;">✓ Valid</span>
+        </div>
+    }
+</RadzenStack>
+
+@code {
+    [Parameter]
+    public FormField Field { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<FormField> OnValidate { get; set; }
+
+    private FormValidator _validator = new();
+
+    private string? _stringValue;
+    private decimal? _numericValue;
+    private bool _booleanValue;
+    private DateTime? _dateValue;
+
+    protected override void OnParametersSet()
+    {
+        InitializeFieldValue();
+    }
+
+    private void InitializeFieldValue()
+    {
+        switch (Field.FieldType?.ToLowerInvariant())
+        {
+            case "text":
+            case "email":
+            case "password":
+            case "url":
+                _stringValue = Field.Value?.ToString();
+                break;
+
+            case "number":
+            case "integer":
+                if (decimal.TryParse(Field.Value?.ToString(), out var decVal))
+                    _numericValue = decVal;
+                break;
+
+            case "checkbox":
+                _booleanValue = Field.Value is true || (Field.Value?.ToString()?.ToLower() == "true");
+                break;
+
+            case "date":
+            case "datetime":
+            case "date-time":
+            case "time":
+                if (Field.Value is DateTime dt)
+                    _dateValue = dt;
+                else if (DateTime.TryParse(Field.Value?.ToString(), out var parsedDt))
+                    _dateValue = parsedDt;
+                break;
+
+            case "select":
+            case "dropdown":
+                _stringValue = Field.Value?.ToString();
+                break;
+        }
+    }
+
+    private async Task OnTextInput(ChangeEventArgs e)
+    {
+        _stringValue = e.Value?.ToString();
+        Field.Value = _stringValue;
+        await ValidateField();
+    }
+
+    private async Task OnNumericInput(ChangeEventArgs e)
+    {
+        if (decimal.TryParse(e.Value?.ToString(), out var value))
+        {
+            _numericValue = value;
+            Field.Value = value;
+            await ValidateField();
+        }
+    }
+
+    private async Task OnNumericChange(decimal? value)
+    {
+        _numericValue = value;
+        Field.Value = value;
+        await ValidateField();
+    }
+
+    private EventCallback<decimal?> OnNumericFieldChange => EventCallback.Factory.Create<decimal?>(this, async value =>
+    {
+        _numericValue = value;
+        Field.Value = value;
+        await ValidateField();
+    });
+
+    private async Task OnCheckboxChange(bool value)
+    {
+        _booleanValue = value;
+        Field.Value = value;
+        await ValidateField();
+    }
+
+    private async Task OnDateChange(DateTime? value)
+    {
+        _dateValue = value;
+        Field.Value = value;
+        await ValidateField();
+    }
+
+    private async Task OnFieldBlur()
+    {
+        await ValidateField();
+    }
+
+    private async Task OnFieldChange()
+    {
+        await ValidateField();
+    }
+
+    private async Task ValidateField()
+    {
+        var errors = _validator.ValidateField(Field, Field.Value);
+        Field.ValidationMessage = errors.FirstOrDefault();
+        Field.HasBeenValidated = true;
+        Field.IsValid = errors.Count == 0;
+
+        // Notify on validation error
+        if (errors.Count > 0)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Validation Error",
+                Detail = errors.First(),
+                Duration = 4000
+            });
+            ToastService.ShowToast($"❌ {errors.First()}", ToastType.Error);
+        }
+        else if (!string.IsNullOrEmpty(Field.Value?.ToString()))
+        {
+            // Only show success for non-empty valid fields
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Valid",
+                Detail = $"✓ {Field.Label ?? Field.Name} is valid",
+                Duration = 2000
+            });
+        }
+
+        await OnValidate.InvokeAsync(Field);
+        StateHasChanged();
+    }
+
+    private string GetFieldStyle()
+    {
+        var style = "width: 100%;";
+
+        if (!Field.HasBeenValidated)
+            return style + " border-color: var(--rz-border-color);";
+
+        if (!string.IsNullOrEmpty(Field.ValidationMessage))
+            return style + " border-color: #dc2626; border-width: 2px;";
+
+        if (Field.IsValid)
+            return style + " border-color: #10b981; border-width: 2px;";
+
+        return style;
+    }
+}
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@inject ToastService ToastService
+@inject NotificationService NotificationService
+
+<article class="form-field" style="margin-bottom: 1.5rem;">
+    @if (!string.IsNullOrEmpty(Field.Label))
+    {
+        <label for="@Field.Name" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+            @Field.Label
+            @if (Field.IsRequired)
+            {
+                <span style="color: #dc2626;">*</span>
+            }
+        </label>
+    }
+
+    @if (!string.IsNullOrEmpty(Field.Description))
+    {
+        <aside style="font-size: 0.875rem; color: #666; margin-bottom: 0.5rem;">
+            @Field.Description
+        </aside>
+    }
+
+    @{
+        string fieldType = (Field.FieldType ?? "text").ToString().ToLowerInvariant();
+        string borderColor = DetermineFieldBorderColor();
+        string fieldValue = (Field.Value ?? "").ToString().ToLowerInvariant();       
+    }
+    <!-- Replaced all HTML inputs with Radzen components for consistent styling and client-side validation -->
+    @switch (fieldType)
+    {
+        case "text":
+        case "email":
+            <RadzenTextBox 
+                id="@Field.Name"
+                Name="@Field.Name"
+                @bind-Value="fieldValue"
+                Placeholder="@Field.Label"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@(() => OnFieldChange())" />
+            break;       
+
+        case "password":
+            <RadzenPassword 
+                id="@Field.Name"
+                Name="@Field.Name"
+                            @bind-Value="fieldValue"
+                Placeholder="@Field.Label"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@(() => OnFieldChange())" />
+            break;
+
+        case "url":
+            <RadzenTextBox 
+                id="@Field.Name"
+                Name="@Field.Name"
+                @bind-Value="fieldValue"
+                Placeholder="@Field.Label"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@(() => OnFieldChange())" />
+            break;
+
+        case "number":
+            <RadzenNumeric 
+                id="@Field.Name"
+                Name="@Field.Name"
+                Value="@FieldValueAsDecimal"
+                Placeholder="@Field.Label"
+                Min="@Convert.ToDecimal(Field.Minimum?.ToString())"
+                Max="@Convert.ToDecimal(Field.Maximum?.ToString())"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@((decimal? value) => OnNumericFieldChanged(value))" />
+            break;
+
+        case "checkbox":
+            <RadzenCheckBox 
+                id="@Field.Name"
+                Name="@Field.Name"
+                Value="@FieldValueAsBoolean"
+                Change="@((bool? value) => OnCheckboxFieldChanged(value))" />
+            break;
+
+        case "date":
+            <RadzenDatePicker 
+                id="@Field.Name"
+                Name="@Field.Name"
+                @bind-Value="fieldValue"
+                Placeholder="@Field.Label"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@(() => OnFieldChange())" />
+            break;
+
+        case "datetime":
+            <RadzenDatePicker 
+                id="@Field.Name"
+                Name="@Field.Name"
+                @bind-Value="fieldValue"
+                Placeholder="@Field.Label"
+                ShowTime="true"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@(() => OnFieldChange())" />
+            break;
+
+        case "time":
+            <RadzenDatePicker 
+                id="@Field.Name"
+                Name="@Field.Name"
+                @bind-Value="fieldValue"
+                Placeholder="@Field.Label"
+                ShowTime="true"
+                DateFormat="HH:mm"
+                Style="width: 100%;"
+                @onblur="@(() => OnFieldBlur())"
+                Change="@(() => OnFieldChange())" />
+            break;
+
+        case "_" when Field.AllowedValues?.Count > 0:
+            <RadzenDropDown 
+                id="@Field.Name"
+                Name="@Field.Name"
+                @bind-Value="Field.Value"
+                Data="@Field.AllowedValues"
+                Placeholder="@Field.Label"
+                Style="width: 100%;"
+                Change="@(() => OnFieldChange())" />
+            break;
+
+        case "array":
+            <fieldset style="border: 1px solid #ddd; padding: 1rem; border-radius: 4px; background-color: #f9fafb;">
+                <legend style="font-weight: 500;">@Field.Label</legend>
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    <div style="margin-top: 1rem;">
+                        @foreach (var nestedField in Field.NestedFields)
+                        {
+                            <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                        }
+                    </div>
+                }
+            </fieldset>
+            break;
+
+        case "object":
+            <fieldset style="border: 1px solid #ddd; padding: 1rem; border-radius: 4px; background-color: #f9fafb;">
+                <legend style="font-weight: 500;">@Field.Label</legend>
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    <div style="margin-top: 1rem;">
+                        @foreach (var nestedField in Field.NestedFields)
+                        {
+                            <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                        }
+                    </div>
+                }
+            </fieldset>
+            break;
+
+        default:
+            <span style="color: #f59e0b; padding: 0.5rem; background-color: #fef3c7; border-radius: 4px;">
+                Unsupported field type: @fieldType
+            </span>
+            break;
+    }
+
+    @switch (fieldType)
+    {
+        case "text":
+            <!-- Replaced HTML input with RadzenTextBox for text fields -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenTextBox 
+                    @ref="textBoxRef"
+                    Name="@Field.Name"
+                    @bind-Value="@fieldValue"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    MaxLength="@(Field.MaxLength ?? 0)"
+                    @oninput="@((ChangeEventArgs e) => OnInputChange(e))"
+                    @onblur="@(() => OnFieldBlur())" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "email":
+            <!-- Using RadzenTextBox with email validation -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenTextBox 
+                    Name="@Field.Name"
+                               @bind-Value="@fieldValue"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    @oninput="@((ChangeEventArgs e) => OnInputChange(e))"
+                    @onblur="@(() => OnFieldBlur())" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "password":
+            <!-- Using RadzenPassword for secure password input -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenPassword 
+                    Name="@Field.Name"
+                                @bind-Value="@fieldValue"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    @oninput="@((ChangeEventArgs e) => OnInputChange(e))"
+                    @onblur="@(() => OnFieldBlur())" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "url":
+            <!-- Using RadzenTextBox for URL input -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenTextBox 
+                    Name="@Field.Name"
+                               @bind-Value="@fieldValue"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    @oninput="@((ChangeEventArgs e) => OnInputChange(e))"
+                    @onblur="@(() => OnFieldBlur())" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "number":
+            <!-- Using RadzenNumeric for numeric input with validation -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenNumeric 
+                    Name="@Field.Name"
+                    @bind-Value="@fieldValue"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    Min="@Convert.ToDecimal((Field.Minimum?.ToString()))"
+                    Max="@Convert.ToDecimal((Field.Maximum?.ToString()))"
+                    @oninput="@((ChangeEventArgs e) => OnInputChange(e))"
+                    @onblur="@(() => OnFieldBlur())" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "checkbox":
+            <!-- Using RadzenCheckBox for checkbox input -->
+            <RadzenStack Gap="0.5rem" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
+                <RadzenCheckBox 
+                    Name="@Field.Name"
+                    @bind-Value="@IsCheckboxChecked"
+                    Change="@((bool value) => OnCheckboxChange(value))"
+                    TValue="bool" />
+                <RadzenLabel Text="@Field.Label" />
+            </RadzenStack>
+            @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+            {
+                <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500; margin-top: 0.5rem;">
+                    ⚠️ @Field.ValidationMessage
+                </div>
+            }
+            break;
+
+        case "date":
+            <!-- Using RadzenDatePicker for date input -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenDatePicker 
+                    Name="@Field.Name"
+                    @bind-Value="@DateValue"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                                  Change="@((DateTime? value) => OnDateChange(value))" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "datetime":
+            <!-- Using RadzenDatePicker with ShowTime for datetime input -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenDatePicker 
+                    Name="@Field.Name"
+                    @bind-Value="@DateValue"
+                    ShowTime="true"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    Change="@((DateTime? value) => OnDateChange(value))" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "time":
+            <!-- Using RadzenDatePicker with ShowTime for time input -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenDatePicker 
+                    Name="@Field.Name"
+                    @bind-Value="@DateValue"
+                    ShowTime="true"
+                    TimeOnly="true"
+                    Placeholder="@Field.Label"
+                    Style="width: 100%;"
+                    Change="@((DateTime? value) => OnDateChange(value))" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "_" when Field.AllowedValues?.Count > 0:
+            <!-- Using RadzenDropDown for dropdown/select fields -->
+            <RadzenStack Gap="0.5rem">
+                <RadzenLabel Text="@(Field.Label + (Field.IsRequired ? "*" : ""))" 
+                    Component="@Field.Name"
+                    style="@(Field.IsRequired ? "font-weight: 500;" : "")" />
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <span style="font-size: 0.875rem; color: #666;">@Field.Description</span>
+                }
+                <RadzenDropDown 
+                    Name="@Field.Name"
+                    @bind-Value="@Field.Value"
+                    Data="@Field.AllowedValues"
+                    Placeholder="@($"Select {Field.Label}")"
+                    Style="width: 100%;"
+                    Change="@((object value) => OnFieldChange())" />
+                @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+                {
+                    <div style="color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                        ⚠️ @Field.ValidationMessage
+                    </div>
+                }
+            </RadzenStack>
+            break;
+
+        case "array":
+            <!-- Using RadzenFieldset for array fields -->
+            <RadzenFieldset Text="@Field.Label" style="margin-bottom: 1.5rem;">
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    <div style="margin-top: 1rem;">
+                        @foreach (var nestedField in Field.NestedFields)
+                        {
+                            <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                        }
+                    </div>
+                }
+            </RadzenFieldset>
+            break;
+
+        case "object":
+            <!-- Using RadzenFieldset for object fields -->
+            <RadzenFieldset Text="@Field.Label" style="margin-bottom: 1.5rem;">
+                @if (Field.NestedFields?.Count > 0)
+                {
+                    <div style="margin-top: 1rem;">
+                        @foreach (var nestedField in Field.NestedFields)
+                        {
+                            <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                        }
+                    </div>
+                }
+            </RadzenFieldset>
+            break;
+
+        default:
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Title="Error">
+                Unsupported field type: @fieldType
+            </RadzenAlert>
+            break;
+    }
+  
+    @if (!string.IsNullOrEmpty(Field.ValidationMessage))
+    {
+        <output style="color: #dc2626; font-size: 0.875rem; margin-top: 0.5rem; display: block; font-weight: 500;">
+            ⚠️ @Field.ValidationMessage
+        </output>
+    }
+</article>
+
+@code {
+    [Parameter]
+    public FormField Field { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<FormField> OnValidate { get; set; }
+
+    private FormValidator _validator = new();
+    private bool _hasBeenValidated = false;
+
+    private RadzenTextBox? textBoxRef;
+    private DateTime? DateValue { get; set; }
+    private bool IsCheckboxChecked { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Initialize date value from Field.Value if it's a date type
+        if (Field.FieldType?.ToLower() is ("date" or "datetime" or "time"))
+        {
+            if (Field.Value is string dateStr && DateTime.TryParse(dateStr, out var parsedDate))
+            {
+                DateValue = parsedDate;
+            }
+            else if (Field.Value is DateTime dt)
+            {
+                DateValue = dt;
+            }
+        }
+
+        // Initialize checkbox value
+        if (Field.FieldType?.ToLower() == "checkbox")
+        {
+            IsCheckboxChecked = Field.Value is true or "true";
+        }
+    }
+
+    private async Task OnInputChange(ChangeEventArgs e)
+    {
+        if (e.Value is string value)
+        {
+            Field.Value = value;
+        }
+        await ValidateAndNotify();
+    }
+
+    private async Task OnCheckboxChange(bool value)
+    {
+        IsCheckboxChecked = value;
+        Field.Value = value;
+        await ValidateAndNotify();
+    }
+
+    private async Task OnDateChange(DateTime? value)
+    {
+        DateValue = value;
+        Field.Value = value?.ToString("O"); // ISO format for storage
+        await ValidateAndNotify();
+    }
+
+
+    private string DetermineFieldBorderColor()
+    {
+        if (!_hasBeenValidated)
+            return "#ddd"; // Default gray
+
+        if (!string.IsNullOrEmpty(Field.ValidationMessage))
+            return "#ef4444"; // Red for invalid
+
+        return "#10b981"; // Green for valid
+    }
+
+    private decimal? FieldValueAsDecimal
+    {
+        get => decimal.TryParse(Field.Value?.ToString(), out var d) ? d : null;
+        set => Field.Value = value?.ToString();
+    }
+
+    private bool? FieldValueAsBoolean
+    {
+        get =>
+            Field.Value != null && bool.TryParse(Field.Value.ToString(), out var b)
+            ? b
+            : (bool?)null;
+        set => Field.Value = value?.ToString();
+    }
+
+    private DateTime? FieldValueAsDateTime
+    {
+        get => DateTime.TryParse(Field.Value?.ToString(), out var dt) ? dt : null;
+        set => Field.Value = value?.ToString("yyyy-MM-dd");
+    }
+
+    private async Task OnFieldBlur()
+    {
+        await ValidateAndNotify();
+    }
+
+    private async Task OnFieldChange()
+    {
+        await ValidateAndNotify();
+    }
+
+    private async Task OnTextFieldChanged(string? value)
+    {
+        Field.Value = value;
+        await ValidateAndNotify();
+    }
+
+    private async Task OnNumericFieldChanged(decimal? value)
+    {
+        Field.Value = value?.ToString();
+        await ValidateAndNotify();
+    }
+
+    private async Task OnCheckboxFieldChanged(bool? value)
+    {
+        Field.Value = value?.ToString();
+        await ValidateAndNotify();
+    }
+
+    private async Task OnDateFieldChanged(DateTime? value)
+    {
+        Field.Value = value?.ToString("yyyy-MM-dd");
+        await ValidateAndNotify();
+    }
+
+    private async Task OnDropdownFieldChanged(object? value)
+    {
+        Field.Value = value?.ToString();
+        await ValidateAndNotify();
+    }
+
+    private async Task ValidateAndNotify()
+    {
+        var errors = _validator.ValidateField(Field, Field.Value);
+        Field.ValidationMessage = errors.FirstOrDefault();
+        _hasBeenValidated = true;
+
+        if (errors.Count > 0)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Validation Error", Detail = errors.First(), Duration = 4000 });
+            ToastService.ShowToast($"❌ {errors.First()}", ToastType.Error);
+        }
+        else if (!string.IsNullOrEmpty(Field.Value?.ToString()))
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Valid", Detail = $"✓ {Field.Label} is valid", Duration = 2000 });
+            ToastService.ShowToast($"✓ {Field.Label} is valid", ToastType.Success);
+        }
+
+        await OnValidate.InvokeAsync(Field);
+        StateHasChanged();
+    }   
+} *@
