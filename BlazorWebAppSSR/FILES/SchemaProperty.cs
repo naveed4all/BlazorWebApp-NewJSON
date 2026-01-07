@@ -104,5 +104,5 @@ namespace BlazorWebApp.Models.JsonSchema
                 System.Text.Json.JsonSerializer.Serialize(writer, value, value?.GetType() ?? typeof(object), options);
             }
         }
-    }    
+    }   
 }

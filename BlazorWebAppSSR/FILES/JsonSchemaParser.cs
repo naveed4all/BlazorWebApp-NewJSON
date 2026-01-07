@@ -27,16 +27,45 @@ namespace BlazorWebApp.Services
             return schema;
         }
 
-        public List<FormField> GenerateFormFields(SchemaProperty schema, string parentPath = "")
+        public List<FormField> GenerateFormFields(JsonSchemaDocument schema, string parentPath = "")
         {
             var fields = new List<FormField>();
 
             if (schema.Properties == null)
                 return fields;
 
-            foreach (var (propertyName, property) in schema.Properties)
+
+            return GenerateFieldsInternal(
+                schema.Properties,
+                schema.Required,
+                parentPath: string.Empty);
+
+            //foreach (var (propertyName, property) in schema.Properties)
+            //{
+            //    var field = CreateFormField(propertyName, property, parentPath, schema);
+            //    fields.Add(field);
+            //}
+
+            //return fields;
+        }
+
+        /* ===================== INTERNAL PIPELINE ===================== */
+
+        private List<FormField> GenerateFieldsInternal(
+            Dictionary<string, SchemaProperty> properties,
+            List<string>? required,
+            string parentPath)
+        {
+            var fields = new List<FormField>();
+
+            foreach (var (propertyName, property) in properties)
             {
-                var field = CreateFormField(propertyName, property, parentPath, schema);
+                var field = CreateFormField(
+                    propertyName,
+                    property,
+                    required,
+                    parentPath);
+
                 fields.Add(field);
             }
 
@@ -45,14 +74,22 @@ namespace BlazorWebApp.Services
 
         /* ===================== FIELD CREATION ===================== */
 
-        private FormField CreateFormField(string name, SchemaProperty property, string parentPath, SchemaProperty parentSchema)
+        private FormField CreateFormField(
+           string name,
+           SchemaProperty property,
+           List<string>? required,
+           string parentPath)
         {
+            var fieldPath = string.IsNullOrEmpty(parentPath)
+                ? name
+                : $"{parentPath}.{name}";
+
             var field = new FormField
             {
-                Name = string.IsNullOrEmpty(parentPath) ? name : $"{parentPath}.{name}",
+                Name = fieldPath,
                 Label = property.Title ?? ToTitleCase(name),
                 Description = property.Description,
-                IsRequired = parentSchema.IsRequired(name),
+                IsRequired = required?.Contains(name) ?? false,
                 DefaultValue = property.Default,
                 Value = property.Default,
                 MinLength = property.MinLength,
@@ -65,12 +102,12 @@ namespace BlazorWebApp.Services
 
             field.FieldType = DetermineFieldType(property, field);
 
-            // Handle enum/select
-            if (property.Enum != null && property.Enum?.Count > 0)
+            /* ---------- ENUM / SELECT ---------- */
+            if (property.Enum?.Count > 0)
             {
                 field.AllowedValues = property.Enum
-                    .Select(e => e?.ToString() ?? string.Empty)
-                    .Where(e => !string.IsNullOrEmpty(e))
+                    .Select(e => e?.ToString()!)
+                    .Where(v => !string.IsNullOrWhiteSpace(v))
                     .ToList();
 
                 field.EnumValueType = property.Enum.First() switch
@@ -83,26 +120,95 @@ namespace BlazorWebApp.Services
 
                 field.FieldType = FieldTypeConstants.Select;
             }
-           
 
-            // Handle nested objects
-            if (property.Type == JsonSchemaTypeConstants.Object && property.Properties != null)
+            /* ---------- NESTED OBJECT ---------- */
+            if (property.Type == JsonSchemaTypeConstants.Object &&
+                property.Properties != null)
             {
-                field.NestedFields = GenerateFormFields(property, field.Name);
+                field.NestedFields = GenerateFieldsInternal(
+                    property.Properties,
+                    property.Required,
+                    fieldPath);
             }
 
-            // Handle arrays
-            if (property.Type == JsonSchemaTypeConstants.Array && property.Items != null)
+            /* ---------- ARRAY ---------- */
+            if (property.Type == JsonSchemaTypeConstants.Array &&
+                property.Items != null)
             {
-                field.ArrayItemType = property.Items.Type ?? JsonSchemaTypeConstants.Object;
+                field.ArrayItemType =
+                    property.Items.Type ?? JsonSchemaTypeConstants.Object;
+
                 if (property.Items.Properties != null)
                 {
-                    field.NestedFields = GenerateFormFields(property.Items, $"{field.Name}[]");
+                    field.NestedFields = GenerateFieldsInternal(
+                        property.Items.Properties,
+                        property.Items.Required,
+                        $"{fieldPath}[]");
                 }
             }
 
             return field;
         }
+
+
+        //private FormField CreateFormField(string name, SchemaProperty property, string parentPath, SchemaProperty parentSchema)
+        //{
+        //    var field = new FormField
+        //    {
+        //        Name = string.IsNullOrEmpty(parentPath) ? name : $"{parentPath}.{name}",
+        //        Label = property.Title ?? ToTitleCase(name),
+        //        Description = property.Description,
+        //        IsRequired = parentSchema.IsRequired(name),
+        //        DefaultValue = property.Default,
+        //        Value = property.Default,
+        //        MinLength = property.MinLength,
+        //        MaxLength = property.MaxLength,
+        //        Minimum = property.Minimum,
+        //        Maximum = property.Maximum,
+        //        Pattern = property.Pattern,
+        //        Attributes = new Dictionary<string, object>()
+        //    };
+
+        //    field.FieldType = DetermineFieldType(property, field);
+
+        //    // Handle enum/select
+        //    if (property.Enum != null && property.Enum?.Count > 0)
+        //    {
+        //        field.AllowedValues = property.Enum
+        //            .Select(e => e?.ToString() ?? string.Empty)
+        //            .Where(e => !string.IsNullOrEmpty(e))
+        //            .ToList();
+
+        //        field.EnumValueType = property.Enum.First() switch
+        //        {
+        //            int => typeof(int),
+        //            long => typeof(long),
+        //            decimal => typeof(decimal),
+        //            _ => typeof(string)
+        //        };
+
+        //        field.FieldType = FieldTypeConstants.Select;
+        //    }
+           
+
+        //    // Handle nested objects
+        //    if (property.Type == JsonSchemaTypeConstants.Object && property.Properties != null)
+        //    {
+        //        field.NestedFields = GenerateFormFields(property, field.Name);
+        //    }
+
+        //    // Handle arrays
+        //    if (property.Type == JsonSchemaTypeConstants.Array && property.Items != null)
+        //    {
+        //        field.ArrayItemType = property.Items.Type ?? JsonSchemaTypeConstants.Object;
+        //        if (property.Items.Properties != null)
+        //        {
+        //            field.NestedFields = GenerateFormFields(property.Items, $"{field.Name}[]");
+        //        }
+        //    }
+
+        //    return field;
+        //}
 
         /* ===================== FIELD TYPE MAPPING ===================== */
 
@@ -192,44 +298,7 @@ namespace BlazorWebApp.Services
 
             // 4️ DEFAULT FALLBACK
             return FieldTypeConstants.Text;
-        }
-
-        //private string DetermineStringFieldType(SchemaProperty property)
-        //{
-        //    if (string.IsNullOrEmpty(property.Format))
-        //    {
-        //        // Detect phone numbers by common patterns (digits only, 10-15 digits)
-        //        if (!string.IsNullOrEmpty(property.Pattern))
-        //        {
-        //            if (IsPhonePattern(property.Pattern))
-        //                return FieldTypeConstants.Text;
-
-        //            if (property.Enum != null && property.Enum.Count > 0)
-        //                return FieldTypeConstants.Select;
-
-        //            return FieldTypeConstants.Text;
-        //        }
-
-        //        if (property.Enum != null && property.Enum.Count > 0)
-        //            return FieldTypeConstants.Select;
-
-        //        return FieldTypeConstants.Text;
-        //    }
-
-        //    // Map JSON Schema format to field type
-        //    return property.Format.ToLower() switch
-        //    {
-        //        JsonSchemaFormatConstants.Email => FieldTypeConstants.Email,
-        //        JsonSchemaFormatConstants.Date => FieldTypeConstants.Date,
-        //        JsonSchemaFormatConstants.Time => FieldTypeConstants.Time,
-        //        JsonSchemaFormatConstants.DateTime => FieldTypeConstants.DateTime,
-        //        JsonSchemaFormatConstants.Uri or JsonSchemaFormatConstants.UriReference => FieldTypeConstants.Url,
-        //        JsonSchemaFormatConstants.Phone => FieldTypeConstants.Tel,
-        //        JsonSchemaFormatConstants.Hostname or JsonSchemaFormatConstants.Ipv4 or JsonSchemaFormatConstants.Ipv6 => FieldTypeConstants.Text,
-        //        _ => FieldTypeConstants.Text
-        //    };
-        //}
-
+        }             
 
         /* ===================== PHONE DETECTION ===================== */
 
@@ -260,16 +329,12 @@ namespace BlazorWebApp.Services
                     pattern.Contains("14") ||
                     pattern.Contains("15"));
         }
-
-       
-
+      
         private string ToTitleCase(string input)
         {
             return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
                 System.Text.RegularExpressions.Regex.Replace(input, "(?<=[a-z])(?=[A-Z])", " ")
             );
         }
-    }
-
-   
+    }   
 }

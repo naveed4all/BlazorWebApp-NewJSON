@@ -1,0 +1,283 @@
+﻿@page "/"
+@attribute [StreamRendering]
+@rendermode InteractiveServer
+@using BlazorWebApp.Models
+@using BlazorWebApp.Models.JsonSchema
+@using BlazorWebApp.Services
+@using System.Text.Json
+@inject SchemaLoaderService SchemaLoader
+@inject JsonSchemaParser Parser
+@inject JsonStructureValidatorService SchemaValidator
+@inject NotificationService Notifications
+
+
+
+<PageTitle>Advanced Schema Demo with Folder Loading</PageTitle>
+
+<main style="max-width: 900px; margin: 0 auto; padding: 2rem;">
+    <header style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">Advanced Form Builder</h1>
+        <p style="color: #666; font-size: 1.125rem;">Load and render schemas from folder with JSON Structure validation</p>
+    </header>
+
+    <section style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+      
+        @if (IsLoading)
+        {
+            <article style="padding: 1rem; background-color: #dbeafe; border: 1px solid #0284c7; border-radius: 4px; margin-bottom: 1.5rem;">
+                <p style="margin: 0; color: #0c4a6e;">
+                    <strong>Loading schema...</strong> Please wait while we parse and validate the schema.
+                </p>
+            </article>
+            <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" />
+        }
+
+        @if (!string.IsNullOrEmpty(SelectedSchemaName) && !IsLoading)
+        {
+            <article style="padding: 1rem; background-color: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 4px; margin-bottom: 1.5rem;">
+                <p style="margin: 0; color: #0369a1;">
+                    <strong>Loaded:</strong> @SelectedSchemaName (v@CurrentSchema?.Version)
+                </p>
+                @if (!string.IsNullOrEmpty(CurrentSchema?.Description))
+                {
+                    <p style="margin: 0.5rem 0 0 0; color: #0c4a6e;">@CurrentSchema.Description</p>
+                }
+            </article>
+        }
+
+        <!-- Enhanced error display with detailed diagnostic information -->
+        @if (!string.IsNullOrEmpty(SchemaLoadError))
+        {
+            <article style="padding: 1rem; background-color: #fee2e2; border: 1px solid #ef4444; border-radius: 4px; border-left: 4px solid #ef4444; margin-bottom: 1.5rem;">
+                <p style="margin: 0; color: #7f1d1d; font-weight: 600;">
+                    Error Loading Schema
+                </p>
+                <pre style="margin: 0.5rem 0 0 0; color: #7f1d1d; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; font-size: 0.875rem;">@SchemaLoadError</pre>
+                <p style="margin: 0.75rem 0 0 0; color: #991b1b; font-size: 0.875rem;">
+                    <strong>Troubleshooting:</strong>
+                    <ul style="margin: 0.5rem 0 0 1.5rem; padding: 0;">
+                        <li>Check JSON syntax: ensure all properties are separated by commas</li>
+                        <li>Verify all braces { } and brackets [ ] are properly matched</li>
+                        <li>Validate quotes are properly escaped within strings</li>
+                        <li>Review console logs for detailed error location</li>
+                    </ul>
+                </p>
+            </article>
+        }
+
+    </section>
+
+    @if (FormFields != null && FormFields.Count > 0)
+    {
+        <section style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+
+            <EditForm EditContext="_editContext" OnValidSubmit="SubmitAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <DynamicFormRenderer @ref="_form" FormTitle="@Schema?.Title"
+                                     FormDescription="@Schema?.Description"
+                                     FormName="advanced-form"
+                                     Fields="FormFields" />
+                @* OnSubmit="HandleFormSubmit" @rendermode="RenderMode.InteractiveServer" *@
+
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" Style="margin-top:2rem">
+                    <RadzenButton Text="Submit"
+                                  Icon="check_circle"
+                                  ButtonStyle="ButtonStyle.Success"
+                                  ButtonType="ButtonType.Submit" />
+                                @*   Click="SubmitAsync"  *@
+
+                    <RadzenButton Text="Reset"
+                                  Icon="refresh"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Click="Reset" />
+                </RadzenStack>
+            </EditForm>
+
+            @if (!string.IsNullOrEmpty(ValidationMessage))
+            {
+                <article style="margin-top: 2rem; padding: 1rem; background-color: #fecaca; border: 1px solid #dc2626; border-radius: 4px; border-left: 4px solid #dc2626;">
+                    <p style="margin: 0; color: #7f1d1d;">
+                        <strong>Validation Error:</strong>
+                    </p>
+                    <pre style="margin: 0.5rem 0 0 0; color: #7f1d1d; overflow-x: auto;">@ValidationMessage</pre>
+                </article>
+            }
+
+            @if (SubmittedData != null)
+            {
+                <article style="margin-top: 2rem; padding: 1rem; background-color: #dcfce7; border: 1px solid #22c55e; border-radius: 4px; border-left: 4px solid #22c55e;">
+                    <p style="margin: 0 0 0.5rem 0; font-weight: 600; color: #15803d;">Form submitted successfully!</p>
+                    <pre style="margin: 0; color: #15803d; overflow-x: auto;">@System.Text.Json.JsonSerializer.Serialize(SubmittedData, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</pre>
+                </article>
+            }
+        </section>
+    }
+   @*  else if (ShowEmpty)
+    {
+        <article style="padding: 2rem; background-color: #f3f4f6; border: 2px dashed #d1d5db; border-radius: 4px; text-align: center;">
+            <p style="color: #6b7280; margin: 0;">Select a schema to display the form</p>
+        </article>
+    } *@
+</main>
+
+@code {
+    private List<string> AvailableSchemas = new();
+    private DynamicFormRenderer? _form;   
+    private List<FormField> Fields = new();
+    private List<FormField> FormFields = new();
+    private Dictionary<string, object?>? SubmittedData;
+    private JsonSchemaDocument? Schema;
+    private JsonSchemaDocument? CurrentSchema;       
+
+    private bool IsLoading = true;
+    private string? LoadError;      
+    private string SelectedCategory = string.Empty;
+    private string SelectedSchemaName = string.Empty;       
+    private string? ValidationMessage;
+    private bool ShowEmpty = false;
+    private string? SchemaLoadError;    
+
+    private EditContext _editContext;
+    private Dictionary<string, object?> _formData = new();
+
+    protected override async Task OnInitializedAsync()
+    {                     
+        // SelectedCategory = "registerschema";        
+        // SelectedSchemaName = "registerschemav1";
+
+        SelectedCategory = "testschema";
+        SelectedSchemaName = "test-schema";
+              
+        try
+        {
+            Schema = await SchemaLoader.LoadSchemaAsync(SelectedCategory,
+    SelectedSchemaName) ?? throw new Exception("Schema not found"); ;
+
+            if (Schema != null)
+            {
+                FormFields = Parser.GenerateFormFields(Schema);
+                ShowEmpty = false;
+
+                foreach (var f in FormFields)
+                    _formData[f.Name] = f.Value;
+
+                _editContext = new EditContext(_formData);
+            }
+            else
+            {
+                FormFields.Clear();
+                ShowEmpty = true;
+                SchemaLoadError = $"Schema '{SelectedSchemaName}' not found or returned null. Check if the JSON file exists in Models/Schemas folder.";
+                throw new InvalidOperationException(SchemaLoadError);
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            FormFields.Clear();
+            ShowEmpty = false;
+            SchemaLoadError = $"JSON Parsing Error:\n{ex.Message}\n\nThis typically means:\n- Missing comma between properties\n- Unclosed braces or brackets\n- Invalid escape sequences in strings";
+        }
+        catch (Exception ex)
+        {
+            FormFields.Clear();
+            ShowEmpty = false;
+            SchemaLoadError = $"Unexpected error: {ex.GetType().Name} - {ex.Message}";
+            Notifications.Notify(
+                NotificationSeverity.Error,
+                "Initialization Error",
+                ex.Message);
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+
+        ValidationMessage = null;
+        SubmittedData = null;
+    }
+
+    /* ===================== SUBMIT ===================== */
+
+    private async Task SubmitAsync()
+    {
+        if (_form is null || Schema is null)
+            return;      
+
+      // 🔹 STEP 1: UI-level validation + data build
+
+        var uiResult = await _form.SubmitAsync();
+
+        if (!uiResult.IsValid)
+        {
+            Notifications.Notify(
+                NotificationSeverity.Error,
+                "Validation Failed",
+                $"{uiResult.Errors.Count} error(s) found");
+            return;
+        }
+
+       // 🔹 STEP 2: Schema-level validation (SECURITY)
+        var schemaResult = SchemaValidator.ValidateFormData(
+            uiResult.Data!,
+            Schema);
+
+        if (!schemaResult.IsValid)
+        {
+            foreach (var err in schemaResult.Errors)
+            {
+                Notifications.Notify(
+                    NotificationSeverity.Error,
+                    err.Key,
+                    err.Value);
+            }
+            return;
+        }
+
+        // 🔹 STEP 3: Submit / Persist / API
+        // await ApiClient.SaveAsync(uiResult.Data);
+
+        Notifications.Notify(
+            NotificationSeverity.Success,
+            "Success",
+            "Form submitted successfully");
+    }
+
+    /* ===================== RESET ===================== */
+
+    private void Reset()
+    {
+        _form?.ResetForm();
+
+        Notifications.Notify(
+            NotificationSeverity.Info,
+            "Form Reset",
+            "All fields have been reset");
+    }
+
+
+    /* ===================== OLD ===================== */
+
+    private void HandleFormSubmit(Dictionary<string, object?> formData)
+    {
+        ValidationMessage = null;
+        SubmittedData = null;
+
+        if (Schema == null)
+            return;
+
+        // Use JSON Structure validator for comprehensive validation
+        var validationResult = SchemaValidator.ValidateFormData(formData, Schema);
+
+        if (validationResult.IsValid)
+        {
+            SubmittedData = formData;
+        }
+        else
+        {
+            ValidationMessage = string.Join("\n", validationResult.Errors.Select(e => $"• {e.Key}: {e.Value}"));
+        }
+    }
+}
+

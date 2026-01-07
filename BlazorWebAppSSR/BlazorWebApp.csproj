@@ -78,11 +78,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Models\BaseEntity.cs" />
     <Compile Remove="Services\JsonFormsRenderer.cs" />
     <Compile Remove="Services\JsonFormsSchemaService.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="Components\Pages\Home.razor" />
     <Content Remove="Components\Pages\JsonFormsDemo.razor" />
     <Content Remove="Components\Pages\Register.razor" />
     <Content Remove="Schemas\registerschema\register.schema.json" />
@@ -103,6 +105,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.22" />
     <PackageReference Include="Radzen.Blazor" Version="8.4.2" />
     <PackageReference Include="Serilog" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Helpers\" />
   </ItemGroup>
 
 </Project>
