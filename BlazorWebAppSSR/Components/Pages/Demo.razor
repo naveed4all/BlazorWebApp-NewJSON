@@ -216,7 +216,7 @@
             if (!Model.Values.ContainsKey(field.Name))
             {
                 Model.Values[field.Name] =
-                    field.DefaultValue?.ToString() ?? string.Empty;
+                    field.DefaultValue?.ToString() ?? "-";  //string.Empty;
             }
 
             // Handle nested objects
@@ -293,8 +293,8 @@
 
         foreach (var field in FormFields)
         {
-            //var value = Model.Values.TryGetValue(field.Name, out var v) ? v : null;
-            Model.Values.TryGetValue(field.Name, out var value);
+           // var value = Model.Values.TryGetValue(field.Name, out var v) ? v : null;
+           Model.Values.TryGetValue(field.Name, out var value);
             var errors = _FormValidator.ValidateField(field, value);
 
             if (errors.Count > 0)
