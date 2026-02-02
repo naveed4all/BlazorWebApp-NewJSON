@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="BlazorAuthJsonApp/BlazorAuthJsonApp.csproj" Id="9ef334e6-c2e1-4910-89cf-2438acfa53a0" />
   <Project Path="BlazorWebAppSSR/BlazorWebApp.csproj" />
 </Solution>

@@ -1,0 +1,46 @@
+﻿@* <Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router> *@
+
+<Router AppAssembly="@typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData"
+                   DefaultLayout="@ResolveLayout(routeData)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(Layout.MainLayout)">
+            <p>Page not found</p>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    private Type ResolveLayout(RouteData routeData)
+    {
+        var pageType = routeData.PageType;
+        // Get route template, e.g. "/", "login", "dashboard"
+        var route = pageType
+            .GetCustomAttributes(typeof(RouteAttribute), true)
+            .OfType<RouteAttribute>()
+            .FirstOrDefault()?.Template ?? string.Empty;
+
+        // Normalize route
+        route = route.Trim('/').ToLowerInvariant();
+
+        if (string.IsNullOrEmpty(route) ||     // "/"
+             route == "login" ||                 // "/login"
+             route == "logout" ||                // "/logout"
+             route.StartsWith("auth"))            // "/auth/*"
+        {
+            return typeof(Layout.EmptyLayout);
+        }
+
+        return typeof(Layout.MainLayout);
+    }
+}
+
+

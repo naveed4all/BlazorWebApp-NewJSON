@@ -2,6 +2,7 @@
 @using BlazorWebApp.Services
 @inject ToastService ToastService
 @inject NotificationService NotificationService
+@* @typeparam TValue *@
 
 <RadzenStack Gap="0.5rem" style="margin-bottom: 1.5rem;">
     <!-- Label -->
@@ -18,167 +19,150 @@
         <small style="color: #666; display: block; margin-top: -0.25rem;">
             @Field.Description
         </small>
-    }   
+    }
+
+    @if (Model == null || Field == null)
+    {
+        return;
+    }
 
     @switch (NormalizedType)
     {
         <!-- Text Input -->
-        case "text":      
-            <RadzenTextBox id="@Field.Name"
-                           @bind-Value="StringValue"
-                           Name="@Field.Name"                           
-                           Change="@(args => OnChanged(args))"
+        case "text":
+            <RadzenTextBox Value="@GetValue()" Change="OnValueChanged"
+                           Name="@Field.Name"
                            Disabled="@Field.IsReadOnly"
                            Style="@InputStyle"
                            Placeholder="@(Field.Label ?? GetPlaceholder(Field.FieldType))"
-                           InputAttributes="Field.Attributes" />         
+                           InputAttributes="Field.Attributes" />                                      
 
-            break;
+            break;@*    
+                           @onchange="OnValueChanged" *@
 
         <!-- Email Input -->
-        case "email":         
-            <RadzenTextBox id="@Field.Name"
-                           @bind-Value="StringValue"
+        case "email":
+            <RadzenTextBox Value="@GetValue()" Change="OnValueChanged"
                            Name="@Field.Name"
-                           Style="@InputStyle"
-                           Change="@(args => OnChanged(args))"
+                           Style="@InputStyle"                           
                            Disabled="@Field.IsReadOnly"
                            Placeholder="@(Field.Label ?? GetPlaceholder(Field.FieldType))"
                            MaxLength="@(Field.MaxLength ?? 254)"
-                           InputAttributes="Field.Attributes" />
-           
+                           InputAttributes="Field.Attributes" />            
             break;
 
         <!-- Password Input -->
-        case "password":         
-            <RadzenTextBox @bind-Value="StringValue"
-                           id="@Field.Name"
-                           Change="@(args => OnChanged(args))"
+        case "password":
+            <RadzenTextBox Value="@GetValue()" Change="OnValueChanged"
                            Name="@Field.Name"
                            Placeholder="@(Field.Label ?? GetPlaceholder(Field.FieldType))"
                            MaxLength="@(Field.MaxLength ?? 128)"
                            Disabled="@Field.IsReadOnly"
                            Style="@InputStyle"
                            InputAttributes="Field.Attributes" />
+            
             break;
 
         <!-- URL Input -->
-        case "url":         
-            <RadzenTextBox id="@Field.Name"
-                           @bind-Value="StringValue"
-                           Change="@(args => OnChanged(args))"
+        case "url":
+            <RadzenTextBox Value="@GetValue()" Change="OnValueChanged"
                            Name="@Field.Name"
                            InputMode="InputMode.Url"
                            Placeholder="@(Field.Label ?? GetPlaceholder(Field.FieldType))"
                            Disabled="@Field.IsReadOnly"
                            Style="@InputStyle"
-                           InputAttributes="Field.Attributes" />
-            break;
+                           InputAttributes="Field.Attributes" />            
+            break; 
 
-        <!-- Phone Input - added specific type for phone pattern matching-->      
+        <!-- Phone Input - added specific type for phone pattern matching-->
         case "phone":
         case "tel":
-            <RadzenTextBox id="@Field.Name"
-                           Name="@Field.Name"                          
-                           @bind-Value="@StringValue"
+            <RadzenTextBox Name="@Field.Name"
+                           Value="@GetValue()" Change="OnValueChanged"
                            Placeholder="@Field.Label"
                            MaxLength="@(Field.MaxLength ?? 0)"
                            Disabled="@Field.IsReadOnly"
                            Style="@InputStyle"
-                           Change="@(args => OnChanged(args))"
-                           InputAttributes="NumericInputAttributes" />
-            break;            
+                           InputAttributes="NumericInputAttributes" />            
+            break; 
 
         <!-- Number Input -->
         case "number":
-        case "integer":       
+        case "integer":
             <RadzenNumeric TValue="decimal?"
-                           id="@Field.Name"
-                           @bind-Value="@DecimalValue"
-                           Change="OnDecimalChanged"
+                           Value="@GetDecimalValue()" Change="OnDecimalChanged"
                            Name="@Field.Name"
                            Placeholder="0"
                            Min="@Field.Minimum"
                            Max="@Field.Maximum"
                            Disabled="@Field.IsReadOnly"
-                           Style="@InputStyle" />
+                           Style="@InputStyle" />            
             break;
 
         <!-- Checkbox -->
-        case "checkbox":      
+        case "checkbox":
 
             <RadzenCheckBox TValue="bool"
-                            id="@Field.Name"
-                            @bind-Value="@BoolValue"
-                            Change="OnBoolChanged"
-                            Name="@Field.Name" 
+                            Value="@GetBoolValue()" Change="OnBoolChanged"
+                            Name="@Field.Name"
                             Disabled="@Field.IsReadOnly" />            
             break;
 
         <!-- Date Input -->
-        case "date":         
+        case "date":
             <RadzenDatePicker TValue="DateTime ?"
-                              id="@Field.Name"
-                              @bind-Value="@DateValue"
-                              DateFormat="yyyy-MM-dd"
+                              Value="@GetDateValue()" Change="OnDateChanged"
                               Placeholder="YYYY-MM-DD"
                               Disabled="@Field.IsReadOnly"
-                              Style="@InputStyle"
-                              Change="OnDateChanged"
-                              Name="@Field.Name" />
-            break;
+                              Style="@InputStyle"                              
+                              Name="@Field.Name" />            
+            break;  
 
         <!-- DateTime Input -->
         case "datetime":
-        case "date-time":         
+        case "date-time":
             <RadzenDatePicker TValue="DateTime ?"
                               id="@Field.Name"
-                              @bind-Value="@DateValue"
-                              Change="OnDateChanged"
+                              Value="@GetDateValue()" Change="OnDateChanged"
                               Name="@Field.Name"
                               ShowTime="true"
                               DateFormat="yyyy-MM-dd HH:mm:ss"
                               Placeholder="YYYY-MM-DD HH:MM:SS"
                               Disabled="@Field.IsReadOnly"
-                              Style="@InputStyle" />
-            break;
+                              Style="@InputStyle" />            
+            break; 
 
         <!-- Time Input -->
-        case "time":         
+        case "time":
             <RadzenDatePicker TValue="DateTime ?"
                               id="@Field.Name"
-                              @bind-Value="@DateValue"
+                              Value="@GetDateValue()" Change="OnDateChanged"
                               TimeOnly="true"
                               DateFormat="HH:mm:ss"
                               Placeholder="HH:MM:SS"
-                              Disabled="@Field.IsReadOnly"
-                              Change="OnDateChanged"
-                              Name="@Field.Name"                              
-                              Style="@InputStyle" />
-            break;
+                              Disabled="@Field.IsReadOnly"                                                   
+                              Name="@Field.Name"
+                              Style="@InputStyle" />       
+            break; 
 
         <!-- Dropdown/Select with AllowedValues -->
         case "select" when Field.AllowedValues?.Count > 0 & Field.EnumValueType == typeof(int):
         case "dropdown" when Field.AllowedValues?.Count > 0 & Field.EnumValueType == typeof(int):
-            <RadzenDropDown TValue="int"
-                            id="@Field.Name"
+            <RadzenDropDown TValue="int?"
                             Data="@IntOptions"
-                            @bind-Value="@IntValue"
-                            Change="OnChanged"
+                            Value="@GetIntValue()" Change="OnValueChanged"
                             Name="@Field.Name"
-                            Style="width:100%" />
-            break;
+                            Style="width:100%" />            
+            break; 
 
         case "select" when Field.AllowedValues?.Count > 0:
         case "dropdown" when Field.AllowedValues?.Count > 0:
             <RadzenDropDown TValue="string"
-                            id="@Field.Name"
                             Data="@Field.AllowedValues"
-                            @bind-Value="@StringValue"
-                            Change="OnChanged"
+                            Value="@GetValue()" Change="OnValueChanged"
                             Name="@Field.Name"
-                            Style="width:100%" />
-            break;
+                            Style="width:100%" />            
+            break; 
 
         <!-- Array/Object Fields -->
         case "array":
@@ -187,7 +171,7 @@
                 {
                     @foreach (var nestedField in Field.NestedFields)
                     {
-                        <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                        <DynamicFormField Field="nestedField" Model="Model" ParentFields="ParentFields" />
                     }
                 }
                 else
@@ -205,7 +189,7 @@
                 {
                     @foreach (var nestedField in Field.NestedFields)
                     {
-                        <DynamicFormField Field="nestedField" OnValidate="@OnValidate" />
+                        <DynamicFormField Field="nestedField" Model="Model" ParentFields="ParentFields" />
                     }
                 }
                 else
@@ -223,20 +207,11 @@
                 Unsupported field type: @NormalizedType
             </RadzenAlert>
             break;
-    } 
+    }
 
-    <!-- Validation Messages -->
-  
-    @if (Field.HasBeenValidated)
+    @if (!Field.IsValid && Field.HasBeenValidated)
     {
-        if (!Field.IsValid)
-        {
-            <small class="rz-text-danger">@Field.ValidationMessage</small>
-        }
-        else if (!string.IsNullOrWhiteSpace(Field.Value?.ToString()))
-        {
-            <small class="rz-text-success">✓ Valid</small>
-        }
+        <small class="rz-text-danger">@Field.ValidationMessage</small>
     }
 </RadzenStack>
 
@@ -244,10 +219,23 @@
 
     /* ===================== PARAMETERS ===================== */
 
-    [Parameter] public FormField Field { get; set; } = default!;
+    [Parameter, EditorRequired] public FormField Field { get; set; } = default!;
+    [Parameter, EditorRequired] public DynamicFormModel Model { get; set; } = default!;
     [Parameter] public EventCallback<FormField> OnValidate { get; set; }
+    [Parameter]
+    public EventCallback<string> OnFieldChanged { get; set; }
+    [Parameter] public Dictionary<string, FormField>? ParentFields { get; set; }
+
+    [CascadingParameter]
+    public EditContext? _editContext { get; set; }
 
     [Inject] FormValidator Validator { get; set; } = default!;
+
+
+    protected override void OnParametersSet()
+    {
+        EnsureValue();
+    }
 
     private string GetPlaceholder(string? type) => type?.ToLowerInvariant() switch
     {
@@ -268,37 +256,231 @@
             ["inputmode"] = "numeric",
             ["pattern"] = "[0-9]*"
         };
-       
+
+
+    /* ===================== VALUE PROXIES ===================== */
+
+    private string? GetValue()
+    {
+        return Model.Values.TryGetValue(Field.Name, out var v)
+           ? v ?? string.Empty
+           : string.Empty;
+        // Model.Values.TryGetValue(Field.Name, out var v);
+        // return v;
+    }
+    private string GetStringValue()
+    {
+        return Model.Values.TryGetValue(Field.Name, out var v)
+            ? v ?? string.Empty
+            : string.Empty;
+    }
+
+    private bool GetBoolValue()
+    {
+        return Model.Values.TryGetValue(Field.Name, out var v)
+            && bool.TryParse(v, out var b)
+            && b;
+    }
+
+    private decimal? GetDecimalValue()
+    {
+        return Model.Values.TryGetValue(Field.Name, out var v)
+            && decimal.TryParse(v, out var d)
+                ? d
+                : null;
+    }
+
+    private int? GetIntValue()
+    {
+        return Model.Values.TryGetValue(Field.Name, out var v)
+            && int.TryParse(v, out var i)
+                ? i
+                : null;
+    }    
+
+    private DateTime? GetDateValue()
+    {
+        return Model.Values.TryGetValue(Field.Name, out var v)
+            && DateTime.TryParse(v, out var d)
+                ? d
+                : null;
+    }
+
+    private bool BoolValue
+    {
+        get => bool.TryParse(Model.Values[Field.Name], out var v) && v;
+        set
+        {
+            Model.Values[Field.Name] = value.ToString();
+
+            _editContext?.NotifyFieldChanged(
+                new FieldIdentifier(Model, Field.Name));
+        }
+    }
+
+    private string? StringValue
+    {
+        get => Model.Values[Field.Name]?.ToString() ?? "";
+        set
+        {
+            Model.Values[Field.Name] = value;
+
+            _editContext?.NotifyFieldChanged(
+                new FieldIdentifier(Model, Field.Name));
+        }        
+    }
+
+    private decimal? NumericValue
+    {
+        get => decimal.TryParse(Model.Values[Field.Name], out var v) ? v : null;
+        set
+        {
+            Model.Values[Field.Name] = value?.ToString();
+            _editContext?.NotifyFieldChanged(
+                new FieldIdentifier(Model, Field.Name));
+        }
+    }
+        
+    private decimal? DecimalValue
+    {
+        get => decimal.TryParse(Model.Values[Field.Name], out var v) ? v : null;
+        set
+        {
+            Model.Values[Field.Name] = value?.ToString();
+            _editContext?.NotifyFieldChanged(
+                new FieldIdentifier(Model, Field.Name));
+        }
+    }
+
+    private DateTime? DateValue
+    {
+        get => DateTime.TryParse(Model.Values[Field.Name], out var v) ? v : null;
+        set
+        {
+            Model.Values[Field.Name] = value?.ToString("yyyy-MM-dd");
+
+            _editContext?.NotifyFieldChanged(
+                new FieldIdentifier(Model, Field.Name));
+        }
+    }
+
+    private int? IntValue
+    {
+        get =>
+            int.TryParse(Model.Values[Field.Name], out var v)
+                ? v
+                : null;
+
+        set =>
+            Model.Values[Field.Name] = value?.ToString();
+    }
+   
+
     // added on 02 Jan 2026
     /* ===================== CHANGE HANDLERS ===================== */
-      
-    private async Task OnStringChanged(string? value)
+
+    private void OnValueChanged(object? value)
     {
-        Field.Value = value;
-        await Validate();
-        await OnValidate.InvokeAsync(Field);
+        var stringValue = value?.ToString() ?? string.Empty;
+
+        Model.Values[Field.Name] = stringValue;
+
+        _editContext?.NotifyFieldChanged(
+            new FieldIdentifier(Model, Field.Name));
+
+        OnFieldChanged.InvokeAsync(Field.Name);
     }
 
-    private async Task OnDecimalChanged(decimal? value)
+    private void OnStringChanged(string? value)
     {
-        Field.Value = value;
-       await Validate();
-        await OnValidate.InvokeAsync(Field);
+        Model.Values[Field.Name] = value?.ToString();
+
+        _editContext?.NotifyFieldChanged(
+            new FieldIdentifier(Model, Field.Name));
+
+        OnFieldChanged.InvokeAsync(Field.Name);
     }
 
-    private async Task OnBoolChanged(bool value)
+    private void OnDecimalChanged(decimal? value)
     {
-        Field.Value = value;
-        await Validate();
-        await OnValidate.InvokeAsync(Field);
+        Model.Values[Field.Name] = value?.ToString();
+
+        _editContext?.NotifyFieldChanged(
+            new FieldIdentifier(Model, Field.Name));
+
+        OnFieldChanged.InvokeAsync(Field.Name);
+    }
+
+    private void OnBoolChanged(bool value)
+    {
+        Model.Values[Field.Name] = value.ToString();
+
+        _editContext?.NotifyFieldChanged(
+            new FieldIdentifier(Model, Field.Name));
+
+        OnFieldChanged.InvokeAsync(Field.Name);
     }
 
     private async Task OnDateChanged(DateTime? value)
     {
-        Field.Value = value;
-        await Validate();
-        await OnValidate.InvokeAsync(Field);
-    }            
+        Model.Values[Field.Name] = value?.ToString("yyyy-MM-dd HH:mm:ss");
+
+        _editContext?.NotifyFieldChanged(
+            new FieldIdentifier(Model, Field.Name));
+
+        OnFieldChanged.InvokeAsync(Field.Name);
+    }
+
+    private void OnIntChanged(int? value)
+    {
+        Model.Values[Field.Name] = value?.ToString();
+
+        _editContext?.NotifyFieldChanged(
+            new FieldIdentifier(Model, Field.Name));
+
+        OnFieldChanged.InvokeAsync(Field.Name);
+    }
+    
+
+    // private async Task OnValueChanged(object? value)
+    // {
+    //     Field.Value = value;
+    //     Field.IsDirty = true;
+    //     await Validate();
+    //     await OnValidate.InvokeAsync(Field);
+    // }
+
+    // private async Task OnStringChanged(string? value)
+    // {
+    //     Field.Value = value;
+    //     Field.IsDirty = true;
+    //     await Validate();
+    //     await OnValidate.InvokeAsync(Field);
+    // }
+
+    // private async Task OnDecimalChanged(decimal? value)
+    // {
+    //     Field.Value = value;
+    //     Field.IsDirty = true;
+    //     await Validate();
+    //     await OnValidate.InvokeAsync(Field);
+    // }
+
+    // private async Task OnBoolChanged(bool value)
+    // {
+    //     Field.Value = value;
+    //     Field.IsDirty = true;
+    //     await Validate();
+    //     await OnValidate.InvokeAsync(Field);
+    // }
+
+    // private async Task OnDateChanged(DateTime? value)
+    // {
+    //     Field.Value = value;
+    //     Field.IsDirty = true;
+    //     await Validate();
+    //     await OnValidate.InvokeAsync(Field);
+    // }
 
     private IEnumerable<int> IntOptions =>
         Field.AllowedValues?
@@ -307,50 +489,43 @@
         ?? Enumerable.Empty<int>();
 
 
-    /* ===================== VALUE PROXIES ===================== */
-
-    private string? StringValue
-    {
-        get => Field.Value?.ToString() ?? "";
-        set => Field.Value = value;
-    }
-
-    private decimal? DecimalValue
-    {
-        get => decimal.TryParse(Field.Value?.ToString(), out var v) ? v : null;
-        set => Field.Value = value;
-    }
-
-    private bool BoolValue
-    {
-        get => Field.Value is true;
-        set => Field.Value = value;
-    }
-
-    private DateTime? DateValue
-    {
-        get => Field.Value as DateTime?;
-        set => Field.Value = value;
-    }
-
-    private int IntValue
-    {
-        get => Field.Value is int i ? i : 0;
-        set => Field.Value = value;
-    }     
+   
 
     /* ===================== EVENTS ===================== */
-       
+
     private async Task OnChanged(object? _ = null)
     {
+        Field.Value = _.ToString();
+        Field.IsDirty = true;
         await Validate();
         await OnValidate.InvokeAsync(Field);
     }
-   
-    
+
+
     /* ===================== VALIDATION ===================== */
 
     private async Task Validate()
+    {
+        List<string> errors;
+        if (ParentFields != null && Field.Name == "confirmPassword")
+        {
+            errors = Validator.ValidateFieldWithDependency(Field, Field.Value, ParentFields);
+        }
+        else
+        {
+            errors = Validator.ValidateField(Field, Field.Value);
+        }
+
+        Field.HasBeenValidated = true;
+        Field.IsValid = errors.Count == 0;
+        Field.ValidationMessage = errors.FirstOrDefault();
+        Field.LastValidationValue = Field.Value;
+
+        await OnValidate.InvokeAsync(Field);
+        StateHasChanged();
+    }
+
+    private async Task Validate_()
     {
         var errors = Validator.ValidateField(Field, Field.Value);
 
@@ -361,6 +536,7 @@
         await OnValidate.InvokeAsync(Field);
         StateHasChanged();
     }
+
 
     /* ===================== STYLING ===================== */
 
@@ -375,6 +551,15 @@
                 return "width:100%; border:2px solid #dc2626";
 
             return "width:100%; border:2px solid #10b981";
+        }
+    }
+
+
+    private void EnsureValue()
+    {
+        if (!Model.Values.ContainsKey(Field.Name))
+        {
+            Model.Values[Field.Name] = null;
         }
     }
 

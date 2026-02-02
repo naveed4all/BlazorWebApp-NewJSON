@@ -1,0 +1,298 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "../schemas/common/_wt_common-types.error-responses.v1.schema.json",
+    "title": "Standardized Error Responses",
+    "description": "A comprehensive schema for all API error responses combining API-level and record-level errors with standardized HTTP status codes.",
+    "version": "1.0.0",
+    "type": "object",
+    "properties": {
+        "apiErrors": {
+            "type": "array",
+            "description": "API-level errors related to request processing",
+            "items": {
+                "$ref": "#/$defs/apiError"
+            }
+        },
+        "validationErrors": {
+            "type": "array",
+            "description": "Record-level validation errors",
+            "items": {
+                "$ref": "#/$defs/validationError"
+            }
+        },
+        "correlationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for tracing the error across systems",
+            "examples": [
+                "550e8400-e29b-41d4-a716-446655440000"
+            ]
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred in ISO 8601 format",
+            "examples": [
+                "2023-05-15T14:30:00Z"
+            ]
+        },
+        "serviceName": {
+            "$ref": "_wt_enumerations.v1.schema.json#/definitions/serviceName",
+            "description": "Identifies the originating service"
+        }
+    },
+    "anyOf": [
+        {
+            "required": [
+                "apiErrors"
+            ]
+        },
+        {
+            "required": [
+                "validationErrors"
+            ]
+        }
+    ],
+    "required": [
+        "correlationId",
+        "timestamp"
+    ],
+    "$defs": {
+        "apiError": {
+            "title": "API-Level Error",
+            "description": "An error related to API request processing",
+            "type": "object",
+            "properties": {
+                "statusCode": {
+                    "$ref": "_wt_enumerations.v1.schema.json#/definitions/httpStatusCode",
+                    "description": "Standard HTTP status code and description"
+                },
+                "type": {
+                    "$ref": "_wt_enumerations.v1.schema.json#/definitions/errorType",
+                    "description": "Standardized error category"
+                },
+                "code": {
+                    "type": "string",
+                    "description": "Application-specific error code",
+                    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$",
+                    "examples": [
+                        "invalid_token",
+                        "missing_auth_header"
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "description": "Human-readable error summary",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "examples": [
+                        "Invalid Authentication"
+                    ]
+                },
+                "detail": {
+                    "type": "string",
+                    "description": "Detailed error explanation",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "examples": [
+                        "The provided bearer token is expired or invalid"
+                    ]
+                },
+                "instance": {
+                    "type": "string",
+                    "format": "uri-reference",
+                    "description": "URI identifying the specific occurrence",
+                    "examples": [
+                        "/api/v1/users/123"
+                    ]
+                },
+                "documentationUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Link to error documentation",
+                    "examples": [
+                        "https://docs.example.com/errors/invalid-token"
+                    ]
+                },
+                "retryable": {
+                    "type": "boolean",
+                    "description": "Indicates if the client can retry the request",
+                    "default": false
+                }
+            },
+            "required": [
+                "statusCode",
+                "type",
+                "title",
+                "detail"
+            ]
+        },
+        "validationError": {
+            "title": "Validation Error",
+            "description": "An error related to data validation",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "$ref": "_wt_enumerations.v1.schema.json#/definitions/errorType",
+                    "description": "Standardized error category"
+                },
+                "code": {
+                    "type": "string",
+                    "description": "Specific validation failure code",
+                    "examples": [
+                        "invalid_format",
+                        "required_field",
+                        "duplicate_value"
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "description": "Summary of validation failure",
+                    "maxLength": 120
+                },
+                "detail": {
+                    "type": "string",
+                    "description": "Human-readable error message",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "examples": [
+                        "Must be a valid email address"
+                    ]
+                },
+                "source": {
+                    "type": "object",
+                    "description": "Location of the error in the request",
+                    "properties": {
+                        "pointer": {
+                            "type": "string",
+                            "description": "JSON Pointer to the error location",
+                            "pattern": "^(/[^/# ]*)+$",
+                            "examples": [
+                                "/data/attributes/email"
+                            ]
+                        },
+                        "parameter": {
+                            "type": "string",
+                            "description": "Query parameter name if applicable",
+                            "examples": [
+                                "filter[email]"
+                            ]
+                        }
+                    },
+                    "oneOf": [
+                        {
+                            "required": [
+                                "pointer"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "parameter"
+                            ]
+                        }
+                    ]
+                },
+                "meta": {
+                    "type": "object",
+                    "description": "Additional validation context",
+                    "additionalProperties": true,
+                    "examples": [
+                        {
+                            "expected": "email",
+                            "actual": "not-an-email",
+                            "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "type",
+                "detail",
+                "source"
+            ]
+        }
+    },
+    "examples": [
+        {
+            "comment": "API-level authentication error with standardized status code",
+            "apiErrors": [
+                {
+                    "statusCode": {
+                        "code": 401,
+                        "description": "Unauthorized"
+                    },
+                    "type": {
+                        "code": "AUTHENTICATION_ERROR",
+                        "description": "Authentication failed"
+                    },
+                    "code": "invalid_token",
+                    "title": "Invalid Authentication",
+                    "detail": "The provided bearer token is expired or invalid",
+                    "instance": "/api/v1/users/me",
+                    "documentationUrl": "https://docs.example.com/errors/invalid-token",
+                    "retryable": false
+                }
+            ],
+            "correlationId": "550e8400-e29b-41d4-a716-446655440000",
+            "timestamp": "2023-05-15T14:30:00Z",
+            "serviceName": {
+                "code": "AUTHENTICATION",
+                "description": "Authentication service"
+            }
+        },
+        {
+            "comment": "Validation errors with field references",
+            "validationErrors": [
+                {
+                    "type": {
+                        "code": "VALIDATION_ERROR",
+                        "description": "Input data failed validation"
+                    },
+                    "code": "invalid_format",
+                    "detail": "Phone number must be in E.164 format",
+                    "source": {
+                        "pointer": "/data/attributes/phoneNumber"
+                    },
+                    "meta": {
+                        "expected": "E.164 format",
+                        "actual": "415-555-1234",
+                        "pattern": "^\\+[1-9]\\d{1,14}$"
+                    }
+                }
+            ],
+            "correlationId": "550e8400-e29b-41d4-a716-446655440000",
+            "timestamp": "2023-05-15T14:30:00Z"
+        },
+        {
+            "comment": "Combined API and validation errors",
+            "apiErrors": [
+                {
+                    "statusCode": {
+                        "code": 403,
+                        "description": "Forbidden"
+                    },
+                    "type": {
+                        "code": "AUTHORIZATION_ERROR",
+                        "description": "Insufficient permissions"
+                    },
+                    "title": "Access Denied",
+                    "detail": "You don't have permission to access this resource"
+                }
+            ],
+            "validationErrors": [
+                {
+                    "type": {
+                        "code": "VALIDATION_ERROR",
+                        "description": "Input data failed validation"
+                    },
+                    "detail": "Email address is required",
+                    "source": {
+                        "pointer": "/data/attributes/email"
+                    }
+                }
+            ],
+            "correlationId": "550e8400-e29b-41d4-a716-446655440000",
+            "timestamp": "2023-05-15T14:30:00Z"
+        }
+    ]
+}

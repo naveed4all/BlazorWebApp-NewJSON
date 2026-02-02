@@ -57,8 +57,7 @@ namespace BlazorWebApp.Services
             {
                 var json = await File.ReadAllTextAsync(schemaPath);
                 using var doc = JsonDocument.Parse(json);
-                //ValidateJsonStructure(json, schemaName);
-                // var schema = JsonSerializer.Deserialize<SchemaProperty>(json, _jsonOptions);
+                ValidateJsonStructure(json, schemaName);
                 var schema = JsonSerializer.Deserialize<JsonSchemaDocument>(json, _jsonOptions)
                     ?? throw new InvalidOperationException("Schema deserialization failed");
 
@@ -172,63 +171,63 @@ namespace BlazorWebApp.Services
 
 
 
-        //private void ValidateJsonStructure(string json, string schemaName)
-        //{
-        //    if (string.IsNullOrWhiteSpace(json))
-        //        throw new JsonException("Schema file is empty");
+        private void ValidateJsonStructure(string json, string schemaName)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                throw new JsonException("Schema file is empty");
 
-        //    json = json.Trim();
+            json = json.Trim();
 
-        //    if (!json.StartsWith("{") || !json.EndsWith("}"))
-        //        throw new JsonException("Schema must be a valid JSON object starting with '{' and ending with '}'");
+            if (!json.StartsWith("{") || !json.EndsWith("}"))
+                throw new JsonException("Schema must be a valid JSON object starting with '{' and ending with '}'");
 
-        //    // Quick check for common syntax errors
-        //    int braceCount = 0;
-        //    int bracketCount = 0;
-        //    bool inString = false;
-        //    bool escaped = false;
+            // Quick check for common syntax errors
+            int braceCount = 0;
+            int bracketCount = 0;
+            bool inString = false;
+            bool escaped = false;
 
-        //    for (int i = 0; i < json.Length; i++)
-        //    {
-        //        char c = json[i];
+            for (int i = 0; i < json.Length; i++)
+            {
+                char c = json[i];
 
-        //        if (escaped)
-        //        {
-        //            escaped = false;
-        //            continue;
-        //        }
+                if (escaped)
+                {
+                    escaped = false;
+                    continue;
+                }
 
-        //        if (c == '\\')
-        //        {
-        //            escaped = true;
-        //            continue;
-        //        }
+                if (c == '\\')
+                {
+                    escaped = true;
+                    continue;
+                }
 
-        //        if (c == '"')
-        //        {
-        //            inString = !inString;
-        //            continue;
-        //        }
+                if (c == '"')
+                {
+                    inString = !inString;
+                    continue;
+                }
 
-        //        if (inString) continue;
+                if (inString) continue;
 
-        //        switch (c)
-        //        {
-        //            case '{': braceCount++; break;
-        //            case '}': braceCount--; break;
-        //            case '[': bracketCount++; break;
-        //            case ']': bracketCount--; break;
-        //        }
+                switch (c)
+                {
+                    case '{': braceCount++; break;
+                    case '}': braceCount--; break;
+                    case '[': bracketCount++; break;
+                    case ']': bracketCount--; break;
+                }
 
-        //        if (braceCount < 0 || bracketCount < 0)
-        //            throw new JsonException("Mismatched braces or brackets in JSON");
-        //    }
+                if (braceCount < 0 || bracketCount < 0)
+                    throw new JsonException("Mismatched braces or brackets in JSON");
+            }
 
-        //    if (braceCount != 0)
-        //        throw new JsonException("Mismatched braces - ensure all '{' are closed with '}'");
-        //    if (bracketCount != 0)
-        //        throw new JsonException("Mismatched brackets - ensure all '[' are closed with ']'");
-        //}
+            if (braceCount != 0)
+                throw new JsonException("Mismatched braces - ensure all '{' are closed with '}'");
+            if (bracketCount != 0)
+                throw new JsonException("Mismatched brackets - ensure all '[' are closed with ']'");
+        }
 
 
         //public async Task<List<string>> GetAvailableSchemasAsync()

@@ -1,0 +1,189 @@
+﻿@page "/"
+@using BlazorAuthJsonApp.Models
+@using BlazorAuthJsonApp.Services
+@using Radzen
+@using Radzen.Blazor
+@inject IAuthenticationService AuthService
+@inject IJsonSchemaService SchemaService
+@inject NavigationManager Navigation
+@inject NotificationService NotificationService
+@inject ILogger<DynamicLogin> Logger
+
+<PageTitle>Dynamic Login</PageTitle>
+
+<div class="login-container">
+    <RadzenCard Class="login-card">
+        <div class="login-header">
+            <RadzenImage Path="http://mvc-app/BI_Live/Content/Image/WTLogo.png" Style="width: 60px; height: 60px;" Alt="Logo" />
+            <h2>Dynamic Schema Login</h2>
+            <p class="text-muted">Form generated from JSON Schema</p>
+        </div>
+
+        <DynamicJsonForm 
+            SchemaJson="@_loginSchemaJson"
+            OnSubmit="@HandleLogin"
+            SubmitButtonText="Sign In"
+            SubmittingText="Signing In..."
+            ShowGeneratedDto="@_showDto"
+            ShowJsonOutput="@_showJson"
+            DtoClassName="LoginRequest" 
+            InitialValues="@initialLoginValues"/>
+
+        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.Center" Gap="1rem" Class="mt-3">
+            <RadzenCheckBox @bind-Value="@_showDto" Name="showDto" />
+            <RadzenLabel Text="Show Generated DTO" For="showDto" />
+            <RadzenCheckBox @bind-Value="@_showJson" Name="showJson" />
+            <RadzenLabel Text="Show JSON Output" For="showJson" />
+        </RadzenStack>
+
+        @if (!string.IsNullOrWhiteSpace(_showSuccess))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
+                <strong>Success:</strong> @_showSuccess
+            </RadzenAlert>
+        }
+        @if (!string.IsNullOrWhiteSpace(_showError))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                <strong>Error:</strong> @_showError
+            </RadzenAlert>
+        }
+    </RadzenCard>
+
+    
+</div>
+
+@code {
+    private bool _showDto = false;
+    private bool _showJson = false; 
+    private string? _showSuccess;
+    private string? _showError;
+    private bool _showSuccessAlert = false;
+    private bool _showErrorAlert = false;
+
+    private Dictionary<string, object> initialLoginValues = new()
+    {
+        ["userCredentials"] = new Dictionary<string, object>
+        {
+            ["username"] = "GADMIN",
+            ["password"] = "genXDx@25",
+            ["terminalId"] = "30E1DA8D-2677-4D27-84C5-2AF7977CCF8E"
+        }
+    };
+
+    // Your login schema JSON
+    private string _loginSchemaJson = @"{
+        ""$schema"": ""http://json-schema.org/draft-07/schema#"",
+        ""type"": ""object"",
+        ""properties"": {
+            // ""messageHeader"": {
+            //     ""type"": ""object"",
+            //     ""properties"": {
+            //         ""messageId"": { ""type"": ""string"", ""format"": ""uuid"" },
+            //         ""messageTimeStamp"": { ""type"": ""string"", ""format"": ""date-time"" },
+            //         ""source"": { ""type"": ""string"" }
+            //     }
+            // },
+            ""userCredentials"": {
+                ""type"": ""object"",
+                ""properties"": {
+                    ""username"": {
+                        ""type"": ""string"",
+                        ""title"": ""User Name"",
+                        ""description"": ""Your unique user name"",
+                        ""maxLength"": 100
+                    },
+                    ""password"": {
+                        ""type"": ""string"",
+                        ""title"": ""Password"",
+                        ""description"": ""Your secure password"",
+                        ""writeOnly"": true
+                    },
+                    ""terminalId"": {
+                        ""type"": ""string"",
+                        ""title"": ""Terminal ID"",
+                        ""description"": ""Device terminal identifier"",
+                        ""format"": ""uuid"",
+                        ""maxLength"": 50
+                    }
+                },
+                ""required"": [""username"", ""password"", ""terminalId""]
+            }
+        },
+        ""required"": [""userCredentials""]
+    }";
+
+    private async Task HandleLogin(Dictionary<string, object> formData)
+    {
+        try
+        {
+            Logger.LogInformation("Processing dynamic login form submission");
+
+            // Convert dictionary to LoginRequest
+            var loginRequest = ConvertToLoginRequest(formData);
+
+            var response = await AuthService.LoginAsync(loginRequest);
+
+            if (response.Success && response.Data != null)
+            {
+                _showSuccess = "Login successful. Redirecting to dashboard...";
+                _showSuccessAlert = true;
+
+                // UI ko re-render karne ke liye
+                await InvokeAsync(StateHasChanged);
+
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Login Successful",
+                    Detail = $"Welcome back!",
+                    Duration = 3000
+                });
+
+                await Task.Delay(5000);
+                Navigation.NavigateTo("/home", forceLoad: true);
+            }
+            else
+            {
+                _showError = response.ErrorMessage ?? "Invalid username or password";
+                _showErrorAlert = true;
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Login Failed",
+                    Detail = response.ErrorMessage ?? "Invalid credentials",
+                    Duration = 5000
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error during dynamic login");
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = "An unexpected error occurred",
+                Duration = 5000
+            });
+        }
+    }
+        
+    private LoginRequest ConvertToLoginRequest(Dictionary<string, object> formData)
+    {
+        var request = new LoginRequest();
+        var credentials = (Dictionary<string, object>)formData["userCredentials"];
+
+        if (formData.ContainsKey("userCredentials"))
+        {
+            request.UserCredentials = new UserCredentials
+            {
+                UserName = credentials.ContainsKey("username") ? credentials["username"]?.ToString() : string.Empty,
+                Password = credentials.ContainsKey("password") ? credentials["password"]?.ToString() : string.Empty,
+                TerminalId = credentials.ContainsKey("terminalId") ? credentials["terminalId"]?.ToString() : string.Empty
+            };
+        }
+
+        return request;
+    }
+}

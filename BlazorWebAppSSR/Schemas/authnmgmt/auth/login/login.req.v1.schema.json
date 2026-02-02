@@ -1,0 +1,43 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "../schemas/authnmgmt/auth/login/login.req.v1.schema.json",
+    "title": "Login Request",
+    "description": "Request payload for login. correlationId is not required in request.",
+    "type": "object",
+    "properties": {
+        "userCredentials": {
+            "type": "object",
+            "description": "User credentials object",
+            "properties": {
+                "loginName": {
+                    "description": "The user's unique login name.",
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "password": {
+                    "description": "The user's password.",
+                    "type": "string",
+                    "writeOnly": true
+                },
+                "terminalId": {
+                    "description": "The user's terminal ID.",
+                    "type": "string",
+                    "maxLength": 50
+                }
+            }
+        }
+    },
+    "required": [
+        "userCredentials"
+    ],
+    "additionalProperties": false,
+    "examples": [
+        {           
+            "userCredentials": {
+                "userName": "abc",
+                "password": "123",
+                "terminalId": "a3e8f4c2-87d9-4e5b-9d9d-1a67b7e1428a"
+            }
+        }
+    ]
+}

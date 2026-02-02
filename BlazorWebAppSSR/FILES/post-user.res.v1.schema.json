@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "../schemas/usermgmt/user.post/post-user.res.v1.schema.json",
+  "title": "Create User Response",
+  "description": "Response payload for create user request. Can be Success or Error.",
+  "type": "object",
+  "anyOf": [
+    {
+      "title": "Success Response",
+      "type": "object",
+      "properties": {       
+        "user": {
+          "$ref": "../schemas/common/user-object.v1.schema.json"
+        }
+      },
+      "required": ["user"]
+    },
+    {
+      "title": "Error Response",
+      "type": "object",
+      "properties": {       
+        "apiErrors": {
+          "type": "array",
+          "description": "A collection of API-level errors, if any.",
+          "items": {
+            "$ref": "../schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/apiError"
+          }
+        },
+        "validationErrors": {
+          "type": "array",
+          "description": "A collection of record-level validation errors, if any.",
+          "items": {
+            "$ref": "../schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/validationError"
+          }
+        }
+      },    
+      "anyOf": [
+        { "required": ["apiErrors"] },
+        { "required": ["validationErrors"] }
+      ]
+    }
+  ],
+  "examples": [
+    {     
+      "user": {
+        "userId": "c7b5a7a3-6f3c-4f95-87f8-3b9b2b1b6e11",
+        "loginName": "susan.smith",
+        "employeeId": "EMP-12345",
+        "parentOrgUnitType": { "code": "DEPARTMENT" },
+        "parentOrgUnitId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "designation": {
+          "id": "c7a4d5e7-5b6c-4f1a-8e9d-0a1b2c3d4e5f",
+          "fullName": "Senior Software Engineer"
+        },
+        "userStatus": { "code": "ACTIVE" },
+        "sodStatus": { "code": "VERIFIED" },
+        "contactDetails": {
+          "contactPersonName": { "firstName": "Susan", "lastName": "Smith", "isPrimary": true },
+          "emails": [
+            { "type": { "code": "WORK" }, "email": "susan.smith@example.com", "isPrimary": true }
+          ],
+          "phones": [
+            { "type": { "code": "MOBILE" }, "phoneNumber": "+14165550199", "isPrimary": true }
+          ]
+        },
+        "addresses": [
+          {
+            "type": { "code": "HOME" },
+            "line1": "123 Main St",
+            "city": "Anytown",
+            "state": "ON",
+            "postalCode": "L4L 1A1",
+            "country": "CA",
+            "isPrimary": true
+          }
+        ]
+      }
+    },
+    {      
+      "apiErrors": [
+        {
+          "code": "INTERNAL_SERVER_ERROR",
+          "message": "Unexpected error occurred while processing the request."
+        }
+      ]
+    },
+    {      
+      "validationErrors": [
+        {
+          "field": "user.loginName",
+          "code": "REQUIRED",
+          "message": "The loginName field is required."
+        },
+        {
+          "field": "user.contactDetails.emails",
+          "code": "PRIMARY_MISSING",
+          "message": "Exactly one primary email must be provided."
+        },
+        {
+          "field": "user.addresses",
+          "code": "PRIMARY_CONFLICT",
+          "message": "Exactly one address must be marked as primary when addresses are provided."
+        }
+      ]
+    }
+  ]
+}

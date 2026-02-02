@@ -1,0 +1,230 @@
+﻿@using BlazorAuthJsonApp.Models
+@using BlazorAuthJsonApp.Services
+@using NJsonSchema
+@using System.Text.Json
+@using Radzen
+@using Radzen.Blazor
+@inject IJsonSchemaService SchemaService
+@inject ILogger<DynamicJsonForm> Logger
+
+<div class="dynamic-form-container">
+    @if (_isLoading)
+    {
+        <div class="text-center p-4">
+            <RadzenProgressBarCircular ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+            <p class="mt-3">Loading form schema...</p>
+        </div>
+    }
+    else if (_loadError != null)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            <strong>Error:</strong> @_loadError
+        </RadzenAlert>
+    }
+    else if (_formFields != null)
+    {      
+        <EditForm Model="@_formData" OnValidSubmit="@HandleSubmit">
+            <RadzenStack Gap="1.5rem">
+                @if (_formFields?.Any() == true)
+                {
+                    @foreach (var field in _formFields)
+                    {
+                        <DynamicFormField Field="@field"
+                                          FormData="@_formData"
+                                          OnValueChanged="@(args => HandleFieldValueChanged(args.Item1, args.Item2))" />
+                    }
+                }
+                @if (ShowSubmitButton)
+                {
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" JustifyContent="JustifyContent.End">
+                        @if (ShowCancelButton)
+                        {
+                            <RadzenButton Text="@CancelButtonText"
+                                          ButtonStyle="ButtonStyle.Light"
+                                          Click="@OnCancel"
+                                          Disabled="@_isSubmitting" />
+                        }
+                        <RadzenButton ButtonType="ButtonType.Submit"
+                                      Text="@(_isSubmitting ? SubmittingText : SubmitButtonText)"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      Disabled="@_isSubmitting"
+                                      IsBusy="@_isSubmitting">
+                            @if (_isSubmitting)
+                            {
+                                <RadzenIcon Icon="refresh" Class="spinner me-1" />
+                            }
+                        </RadzenButton>
+                    </RadzenStack>
+                }
+            </RadzenStack>
+        </EditForm>
+
+        @if (ShowGeneratedDto)
+        {
+            <RadzenCard Class="mt-4">
+                <RadzenText TextStyle="TextStyle.H6">Generated DTO (C#)</RadzenText>
+                <pre class="bg-light p-3 rounded"><code>@_generatedDto</code></pre>
+            </RadzenCard>
+        }
+
+        @if (ShowJsonOutput)
+        {
+            <RadzenCard Class="mt-4">
+                <RadzenText TextStyle="TextStyle.H6">Form Data (JSON)</RadzenText>
+                <pre class="bg-light p-3 rounded"><code>@_formDataJson</code></pre>
+            </RadzenCard>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string SchemaJson { get; set; }
+    [Parameter] public string SchemaPath { get; set; }
+    [Parameter] public EventCallback<Dictionary<string, object>> OnSubmit { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public bool ShowSubmitButton { get; set; } = true;
+    [Parameter] public bool ShowCancelButton { get; set; } = false;
+    [Parameter] public string SubmitButtonText { get; set; } = "Submit";
+    [Parameter] public string SubmittingText { get; set; } = "Submitting...";
+    [Parameter] public string CancelButtonText { get; set; } = "Cancel";
+    [Parameter] public bool ShowGeneratedDto { get; set; } = false;
+    [Parameter] public bool ShowJsonOutput { get; set; } = false;
+    [Parameter] public string DtoClassName { get; set; } = "GeneratedDto";
+    [Parameter] public Dictionary<string, object>? InitialValues { get; set; }
+
+    private JsonSchema _schema;
+    private List<FormFieldDefinition> _formFields;
+    private Dictionary<string, object> _formData;
+    private bool _isLoading = true;
+    private bool _isSubmitting = false;
+    private string _loadError;
+    private string _generatedDto;
+    private string _formDataJson;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSchema();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_schema == null)
+        {
+            await LoadSchema();
+        }
+    }
+
+    private async Task LoadSchema()
+    {
+        try
+        {
+            _isLoading = true;
+            _loadError = null;
+
+            if (!string.IsNullOrEmpty(SchemaJson))
+            {
+                _schema = await SchemaService.LoadSchemaFromStringAsync(SchemaJson);
+            }
+            else if (!string.IsNullOrEmpty(SchemaPath))
+            {
+                _schema = await SchemaService.LoadSchemaAsync(SchemaPath);
+            }
+            else
+            {
+                throw new InvalidOperationException("Either SchemaJson or SchemaPath must be provided");
+            }
+
+            _formFields = await SchemaService.ParseSchemaToFormFieldsAsync(_schema);
+            _formData = SchemaService.CreateDynamicObjectFromSchema(_schema);
+
+            if (ShowGeneratedDto)
+            {
+                _generatedDto = await SchemaService.GenerateCSharpDtoAsync(_schema, DtoClassName);
+            }
+
+            UpdateJsonOutput();
+            Logger.LogInformation("Schema loaded successfully with {Count} fields", _formFields.Count);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load schema");
+            _loadError = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void HandleFieldValueChanged(string path, object value)
+    {
+        if (_formData is null) return;
+
+        SetNestedValue(_formData, path, value);
+        UpdateJsonOutput();
+        StateHasChanged();
+    }
+
+    private void SetNestedValue(Dictionary<string, object> dict, string path, object value)
+    {
+        var parts = path.Split('.');
+        var current = dict;
+
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            var key = parts[i];
+            if (!current.ContainsKey(parts[i]))
+            {
+                current[parts[i]] = new Dictionary<string, object>();
+            }
+            current = current[parts[i]] as Dictionary<string, object>;
+        }
+
+        current[parts[^1]] = value;
+    }
+
+    private void UpdateJsonOutput()
+    {
+        if (ShowJsonOutput)
+        {
+            _formDataJson = JsonSerializer.Serialize(_formData, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+        }
+    }
+    private void HandleSubmit()
+    {
+        _ = HandleSubmitAsync();
+    }
+    private async Task HandleSubmitAsync()
+    {
+        _isSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            // Validate against schema
+            var json = JsonSerializer.Serialize(_formData);
+            var isValid = await SchemaService.ValidateJsonAgainstSchemaAsync(json, _schema);
+
+            if (!isValid)
+            {
+                Logger.LogWarning("Form validation failed against schema");
+                return;
+            }
+
+            await OnSubmit.InvokeAsync(_formData);
+            Logger.LogInformation("Form submitted successfully");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error submitting form");
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+}

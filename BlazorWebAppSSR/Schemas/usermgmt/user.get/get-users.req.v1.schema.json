@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.get/get-users.req.v1.schema.json",
+  "title": "Get All Users Request",
+  "description": "Schema for requesting a paginated list of users.",
+  "type": "object",
+  "properties": {
+    "messageHeader": {
+      "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+    },
+    "pagination": {
+      "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/pagination"
+    },
+    "filters": {
+      "type": "object",
+      "description": "Optional filters to narrow down user search.",
+      "properties": {
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "PENDING"] },
+        "designation": { "type": "string" },
+        "parentOrgUnitId": { "type": "string", "format": "uuid" }
+      }
+    }
+  },
+  "required": ["messageHeader"],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "c1d2e3f4-5678-90ab-cdef-1234567890ab",
+        "messageTimeStamp": "2025-09-10T22:30:00.000Z",
+        "source": "admin-portal"
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "aabbccdd-eeff-0011-2233-445566778899",
+        "messageTimeStamp": "2025-09-10T22:32:15.000Z",
+        "correlationId": "99887766-5544-3322-1100-aabbccddeeff",
+        "source": "user-reporting-service"
+      },
+      "pagination": {
+        "page": 2,
+        "pageSize": 50
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "11223344-5566-7788-99aa-bbccddeeff00",
+        "messageTimeStamp": "2025-09-10T22:35:45.000Z",
+        "source": "usermgmt-dashboard"
+      },
+      "filters": {
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "ffeeddcc-bbaa-9988-7766-554433221100",
+        "messageTimeStamp": "2025-09-10T22:40:00.000Z",
+        "source": "admin-api"
+      },
+      "filters": {
+        "designation": "Senior Software Engineer"
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "12345678-90ab-cdef-1234-567890abcdef",
+        "messageTimeStamp": "2025-09-10T22:45:30.000Z",
+        "correlationId": "abcdef12-3456-7890-abcd-ef1234567890",
+        "source": "hr-service",
+        "metadata": {
+          "requestedBy": "hr-admin",
+          "reason": "Quarterly audit"
+        }
+      },
+      "pagination": {
+        "page": 1,
+        "pageSize": 25
+      },
+      "filters": {
+        "status": "INACTIVE",
+        "designation": "QA Consultant",
+        "parentOrgUnitId": "f0e9d8c7-b6a5-4321-fedc-ba9876543210"
+      }
+    }
+  ]
+}

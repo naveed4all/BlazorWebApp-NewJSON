@@ -1,0 +1,2195 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "../schemas/common/_wt_common-types.enums.v1.schema.json",
+    "title": "Enumerations",
+    "description": "A consolidated library of all standard enumeration types using a code/description pattern for API stability and decoupling.",
+    "version": "1.0.0",
+    "definitions": {
+        "baseEnum": {
+            "description": "Generic model for a code/description enumeration.",
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "pattern": "^[A-Z_]+$",
+                    "description": "Uppercase code used as a stable identifier"
+                },
+                "description": {
+                    "type": "string",
+                    "description": "Human-readable explanation of the code"
+                }
+            },
+            "required": [
+                "code"
+            ],
+            "additionalProperties": false
+        },
+        "baseIntegerEnum": {
+            "description": "Generic model for a numeric code/description enumeration.",
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer"
+                },
+                "description": {
+                    "type": "string",
+                    "description": "A human-readable description for the code."
+                }
+            },
+            "required": [
+                "code"
+            ],
+            "additionalProperties": false
+        },
+        "actionType": {
+            "description": "Defines a standard set of actions that can be performed on a resource. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CREATE",
+                                "DELETE",
+                                "EXECUTE",
+                                "LIST",
+                                "READ",
+                                "UPDATE"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CREATE",
+                    "description": "Create"
+                },
+                {
+                    "code": "DELETE",
+                    "description": "Delete"
+                },
+                {
+                    "code": "EXECUTE",
+                    "description": "Execute"
+                },
+                {
+                    "code": "LIST",
+                    "description": "List"
+                },
+                {
+                    "code": "READ",
+                    "description": "Read"
+                },
+                {
+                    "code": "UPDATE",
+                    "description": "Update"
+                }
+            ]
+        },
+        "addressType": {
+            "description": "Defines the category for a physical address. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "BILLING",
+                                "HOME",
+                                "SHIPPING",
+                                "WORK"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "BILLING",
+                    "description": "Billing Address"
+                },
+                {
+                    "code": "HOME",
+                    "description": "Home Address"
+                },
+                {
+                    "code": "SHIPPING",
+                    "description": "Shipping Address"
+                },
+                {
+                    "code": "WORK",
+                    "description": "Work Address"
+                }
+            ]
+        },
+        "authenticationMethod": {
+            "description": "Defines the method a user employed to authenticate for a session. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "BIOMETRIC",
+                                "MFA_VERIFIED",
+                                "PASSWORD",
+                                "SSO"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "BIOMETRIC",
+                    "description": "Biometric"
+                },
+                {
+                    "code": "MFA_VERIFIED",
+                    "description": "Multi-Factor Authentication"
+                },
+                {
+                    "code": "PASSWORD",
+                    "description": "Password"
+                },
+                {
+                    "code": "SSO",
+                    "description": "Single Sign-On"
+                }
+            ]
+        },
+        "clientType": {
+            "description": "Defines the type of client that initiated a session. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "API_CLIENT",
+                                "DESKTOP_APP",
+                                "MOBILE_APP",
+                                "WEB_BROWSER"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "API_CLIENT",
+                    "description": "API Client"
+                },
+                {
+                    "code": "DESKTOP_APP",
+                    "description": "Desktop Application"
+                },
+                {
+                    "code": "MOBILE_APP",
+                    "description": "Mobile Application"
+                },
+                {
+                    "code": "WEB_BROWSER",
+                    "description": "Web Browser"
+                }
+            ]
+        },
+        "deletionType": {
+            "description": "Defines the type of deletion to be performed. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "HARD",
+                                "SOFT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "HARD",
+                    "description": "Hard Delete"
+                },
+                {
+                    "code": "SOFT",
+                    "description": "Soft Delete"
+                }
+            ]
+        },
+        "emailType": {
+            "description": "Defines the category for an email address. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "PERSONAL",
+                                "SCHOOL",
+                                "WORK"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "PERSONAL",
+                    "description": "Personal Email"
+                },
+                {
+                    "code": "SCHOOL",
+                    "description": "School Email"
+                },
+                {
+                    "code": "WORK",
+                    "description": "Work Email"
+                }
+            ]
+        },
+        "emailStatus": {
+            "description": "Defines the current status of an email address. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "UNVERIFIED",
+                                "VERIFIED",
+                                "BOUNCED",
+                                "DISABLED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "UNVERIFIED",
+                    "description": "Email address is unverified"
+                },
+                {
+                    "code": "VERIFIED",
+                    "description": "Email address has been verified"
+                },
+                {
+                    "code": "BOUNCED",
+                    "description": "Email address has bounced"
+                },
+                {
+                    "code": "DISABLED",
+                    "description": "Email address is disabled"
+                }
+            ]
+        },
+        "entityType": {
+            "description": "Defines the type of entity within the system. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "USER",
+                                "GROUP",
+                                "ROLE",
+                                "PERMISSION",
+                                "POLICY"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "USER",
+                    "description": "User"
+                },
+                {
+                    "code": "GROUP",
+                    "description": "Group"
+                },
+                {
+                    "code": "ROLE",
+                    "description": "Role"
+                },
+                {
+                    "code": "PERMISSION",
+                    "description": "Permission"
+                },
+                {
+                    "code": "POLICY",
+                    "description": "Policy"
+                }
+            ]
+        },
+        "errorType": {
+            "description": "Defines a standard category for an application-level error. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "AUTHENTICATION_ERROR",
+                                "AUTHORIZATION_ERROR",
+                                "CONFLICT_ERROR",
+                                "RESOURCE_NOT_FOUND",
+                                "SERVER_ERROR",
+                                "VALIDATION_ERROR"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "AUTHENTICATION_ERROR",
+                    "description": "Authentication Error"
+                },
+                {
+                    "code": "AUTHORIZATION_ERROR",
+                    "description": "Access denied"
+                },
+                {
+                    "code": "CONFLICT_ERROR",
+                    "description": "Conflict Error"
+                },
+                {
+                    "code": "RESOURCE_NOT_FOUND",
+                    "description": "Resource Not Found"
+                },
+                {
+                    "code": "SERVER_ERROR",
+                    "description": "Server Error"
+                },
+                {
+                    "code": "VALIDATION_ERROR",
+                    "description": "Validation failed"
+                }
+            ]
+        },
+        "eventOutcome": {
+            "description": "Defines the result of a logged operation or event. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "FAILURE",
+                                "PENDING",
+                                "SUCCESS"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "FAILURE",
+                    "description": "Operation failed"
+                },
+                {
+                    "code": "PENDING",
+                    "description": "Operation pending"
+                },
+                {
+                    "code": "SUCCESS",
+                    "description": "Operation succeeded"
+                }
+            ]
+        },
+        "auditableAction": {
+            "description": "Defines a standard type for a recorded auditable event. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "GROUP_CREATED",
+                                "GROUP_DELETED",
+                                "GROUP_MEMBERSHIP_ADDED",
+                                "GROUP_MEMBERSHIP_REMOVED",
+                                "GROUP_STATUS_CHANGED",
+                                "GROUP_UPDATED",
+                                "LOGIN_FAILURE",
+                                "LOGIN_SUCCESS",
+                                "LOGOUT",
+                                "MFA_CHALLENGE_ISSUED",
+                                "MFA_CHALLENGE_VERIFIED",
+                                "MFA_ENROLLMENT_COMPLETED",
+                                "MFA_METHOD_DELETED",
+                                "ORG_CREATED",
+                                "ORG_DELETED",
+                                "ORG_STRUCTURE_UPDATED",
+                                "ORG_UPDATED",
+                                "PERMISSION_GRANTED",
+                                "PERMISSION_REVOKED",
+                                "POLICY_CREATED",
+                                "POLICY_DELETED",
+                                "POLICY_EVALUATED",
+                                "POLICY_UPDATED",
+                                "ROLE_ASSIGNED",
+                                "ROLE_CREATED",
+                                "ROLE_DELETED",
+                                "ROLE_UNASSIGNED",
+                                "ROLE_UPDATED",
+                                "SESSION_CREATED",
+                                "SESSION_TERMINATED",
+                                "TOKEN_ISSUED",
+                                "TOKEN_REFRESHED",
+                                "TOKEN_REVOKED",
+                                "TOKEN_VALIDATED",
+                                "USER_CREATED",
+                                "USER_DELETED",
+                                "USER_PASSWORD_CHANGED",
+                                "USER_PASSWORD_RESET_TRIGGERED",
+                                "USER_STATUS_CHANGED",
+                                "USER_UPDATED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "GROUP_CREATED",
+                    "description": "Group Created"
+                },
+                {
+                    "code": "GROUP_DELETED",
+                    "description": "Group Deleted"
+                },
+                {
+                    "code": "GROUP_MEMBERSHIP_ADDED",
+                    "description": "Group Membership Added"
+                },
+                {
+                    "code": "GROUP_MEMBERSHIP_REMOVED",
+                    "description": "Group Membership Removed"
+                },
+                {
+                    "code": "GROUP_STATUS_CHANGED",
+                    "description": "Group Status Changed"
+                },
+                {
+                    "code": "GROUP_UPDATED",
+                    "description": "Group Updated"
+                },
+                {
+                    "code": "LOGIN_FAILURE",
+                    "description": "Login Failure"
+                },
+                {
+                    "code": "LOGIN_SUCCESS",
+                    "description": "Successful login"
+                },
+                {
+                    "code": "LOGOUT",
+                    "description": "Logout"
+                },
+                {
+                    "code": "MFA_CHALLENGE_ISSUED",
+                    "description": "MFA Challenge Issued"
+                },
+                {
+                    "code": "MFA_CHALLENGE_VERIFIED",
+                    "description": "MFA Challenge Verified"
+                },
+                {
+                    "code": "MFA_ENROLLMENT_COMPLETED",
+                    "description": "MFA Enrollment Completed"
+                },
+                {
+                    "code": "MFA_METHOD_DELETED",
+                    "description": "MFA Method Deleted"
+                },
+                {
+                    "code": "ORG_CREATED",
+                    "description": "Organization Created"
+                },
+                {
+                    "code": "ORG_DELETED",
+                    "description": "Organization Deleted"
+                },
+                {
+                    "code": "ORG_STRUCTURE_UPDATED",
+                    "description": "Organization Structure Updated"
+                },
+                {
+                    "code": "ORG_UPDATED",
+                    "description": "Organization Updated"
+                },
+                {
+                    "code": "PERMISSION_GRANTED",
+                    "description": "Permission Granted"
+                },
+                {
+                    "code": "PERMISSION_REVOKED",
+                    "description": "Permission Revoked"
+                },
+                {
+                    "code": "POLICY_CREATED",
+                    "description": "Policy Created"
+                },
+                {
+                    "code": "POLICY_DELETED",
+                    "description": "Policy Deleted"
+                },
+                {
+                    "code": "POLICY_EVALUATED",
+                    "description": "Policy Evaluated"
+                },
+                {
+                    "code": "POLICY_UPDATED",
+                    "description": "Policy Updated"
+                },
+                {
+                    "code": "ROLE_ASSIGNED",
+                    "description": "Role Assigned"
+                },
+                {
+                    "code": "ROLE_CREATED",
+                    "description": "Role Created"
+                },
+                {
+                    "code": "ROLE_DELETED",
+                    "description": "Role Deleted"
+                },
+                {
+                    "code": "ROLE_UNASSIGNED",
+                    "description": "Role Unassigned"
+                },
+                {
+                    "code": "ROLE_UPDATED",
+                    "description": "Role Updated"
+                },
+                {
+                    "code": "SESSION_CREATED",
+                    "description": "Session Created"
+                },
+                {
+                    "code": "SESSION_TERMINATED",
+                    "description": "Session Terminated"
+                },
+                {
+                    "code": "TOKEN_ISSUED",
+                    "description": "Token Issued"
+                },
+                {
+                    "code": "TOKEN_REFRESHED",
+                    "description": "Token Refreshed"
+                },
+                {
+                    "code": "TOKEN_REVOKED",
+                    "description": "Token Revoked"
+                },
+                {
+                    "code": "TOKEN_VALIDATED",
+                    "description": "Token Validated"
+                },
+                {
+                    "code": "USER_CREATED",
+                    "description": "User account created"
+                },
+                {
+                    "code": "USER_DELETED",
+                    "description": "User Deleted"
+                },
+                {
+                    "code": "USER_PASSWORD_CHANGED",
+                    "description": "User Password Changed"
+                },
+                {
+                    "code": "USER_PASSWORD_RESET_TRIGGERED",
+                    "description": "User Password Reset Triggered"
+                },
+                {
+                    "code": "USER_STATUS_CHANGED",
+                    "description": "User Status Changed"
+                },
+                {
+                    "code": "USER_UPDATED",
+                    "description": "User Updated"
+                }
+            ]
+        },
+        "evaluationOutcome": {
+            "description": "Defines the result of a policy evaluation. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "DENY",
+                                "INDETERMINATE",
+                                "NOT_APPLICABLE",
+                                "PERMIT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "DENY",
+                    "description": "Access denied"
+                },
+                {
+                    "code": "INDETERMINATE",
+                    "description": "Indeterminate"
+                },
+                {
+                    "code": "NOT_APPLICABLE",
+                    "description": "Not Applicable"
+                },
+                {
+                    "code": "PERMIT",
+                    "description": "Access permitted"
+                }
+            ]
+        },
+        "gender": {
+            "description": "Defines the gender identity of a person. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "FEMALE",
+                                "MALE",
+                                "NON_BINARY",
+                                "PREFER_NOT_TO_SAY"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "FEMALE",
+                    "description": "Female"
+                },
+                {
+                    "code": "MALE",
+                    "description": "Male"
+                },
+                {
+                    "code": "NON_BINARY",
+                    "description": "Non-binary"
+                },
+                {
+                    "code": "PREFER_NOT_TO_SAY",
+                    "description": "Prefer Not To Say"
+                }
+            ]
+        },
+        "generalStatus": {
+            "description": "Defines the lifecycle status of an entity or transaction. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACTIVE",
+                                "INACTIVE",
+                                "LOCKED",
+                                "ARCHIVED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACTIVE",
+                    "description": "Active"
+                },
+                {
+                    "code": "INACTIVE",
+                    "description": "Inactive"
+                },
+                {
+                    "code": "LOCKED",
+                    "description": "Locked"
+                },
+                {
+                    "code": "ARCHIVED",
+                    "description": "Archived"
+                }
+            ]
+        },
+        "grantType": {
+            "description": "Defines the OAuth2 grant type used in a token request. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "AUTHORIZATION_CODE",
+                                "CLIENT_CREDENTIALS",
+                                "PASSWORD",
+                                "REFRESH_TOKEN"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "AUTHORIZATION_CODE",
+                    "description": "Authorization Code"
+                },
+                {
+                    "code": "CLIENT_CREDENTIALS",
+                    "description": "Client Credentials"
+                },
+                {
+                    "code": "PASSWORD",
+                    "description": "Password"
+                },
+                {
+                    "code": "REFRESH_TOKEN",
+                    "description": "Refresh Token"
+                }
+            ]
+        },
+        "groupType": {
+            "description": "Defines the type of a group, which can determine how its membership is managed. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "DYNAMIC",
+                                "ROLE_BASED",
+                                "STATIC"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "DYNAMIC",
+                    "description": "Dynamic Group"
+                },
+                {
+                    "code": "ROLE_BASED",
+                    "description": "Role-Based Group"
+                },
+                {
+                    "code": "STATIC",
+                    "description": "Static Group"
+                }
+            ]
+        },
+        "httpStatusCode": {
+            "description": "Standard HTTP status codes used in API responses. The 'code' is the numeric status code.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseIntegerEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                200,
+                                201,
+                                202,
+                                204,
+                                400,
+                                401,
+                                403,
+                                404,
+                                405,
+                                406,
+                                408,
+                                409,
+                                410,
+                                412,
+                                415,
+                                422,
+                                429,
+                                500,
+                                501,
+                                502,
+                                503,
+                                504
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": 200,
+                    "description": "OK"
+                },
+                {
+                    "code": 201,
+                    "description": "Created"
+                },
+                {
+                    "code": 202,
+                    "description": "Accepted"
+                },
+                {
+                    "code": 204,
+                    "description": "No Content"
+                },
+                {
+                    "code": 400,
+                    "description": "Bad Request"
+                },
+                {
+                    "code": 401,
+                    "description": "Unauthorized"
+                },
+                {
+                    "code": 403,
+                    "description": "Forbidden"
+                },
+                {
+                    "code": 404,
+                    "description": "Not Found"
+                },
+                {
+                    "code": 405,
+                    "description": "Method Not Allowed"
+                },
+                {
+                    "code": 406,
+                    "description": "Not Acceptable"
+                },
+                {
+                    "code": 408,
+                    "description": "Request Timeout"
+                },
+                {
+                    "code": 409,
+                    "description": "Conflict"
+                },
+                {
+                    "code": 410,
+                    "description": "Gone"
+                },
+                {
+                    "code": 412,
+                    "description": "Precondition Failed"
+                },
+                {
+                    "code": 415,
+                    "description": "Unsupported Media Type"
+                },
+                {
+                    "code": 422,
+                    "description": "Unprocessable Entity"
+                },
+                {
+                    "code": 429,
+                    "description": "Too Many Requests"
+                },
+                {
+                    "code": 500,
+                    "description": "Internal Server Error"
+                },
+                {
+                    "code": 501,
+                    "description": "Not Implemented"
+                },
+                {
+                    "code": 502,
+                    "description": "Bad Gateway"
+                },
+                {
+                    "code": 503,
+                    "description": "Service Unavailable"
+                },
+                {
+                    "code": 504,
+                    "description": "Gateway Timeout"
+                }
+            ]
+        },
+        "logLevel": {
+            "description": "Defines the severity level of a log event. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CRITICAL",
+                                "DEBUG",
+                                "ERROR",
+                                "INFO",
+                                "WARN"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CRITICAL",
+                    "description": "Critical"
+                },
+                {
+                    "code": "DEBUG",
+                    "description": "Debug"
+                },
+                {
+                    "code": "ERROR",
+                    "description": "Error"
+                },
+                {
+                    "code": "INFO",
+                    "description": "Informational"
+                },
+                {
+                    "code": "WARN",
+                    "description": "Warning"
+                }
+            ]
+        },
+        "membershipType": {
+            "description": "Defines how a user is a member of a group, directly or indirectly. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "DIRECT",
+                                "INDIRECT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "DIRECT",
+                    "description": "Direct membership"
+                },
+                {
+                    "code": "INDIRECT",
+                    "description": "Indirect membership"
+                }
+            ]
+        },
+        "messagePriority": {
+            "description": "Defines the processing priority of a message. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "LOW",
+                                "NORMAL",
+                                "HIGH",
+                                "CRITICAL"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "LOW",
+                    "description": "Low priority"
+                },
+                {
+                    "code": "NORMAL",
+                    "description": "Normal priority"
+                },
+                {
+                    "code": "HIGH",
+                    "description": "High priority"
+                },
+                {
+                    "code": "CRITICAL",
+                    "description": "Critical priority"
+                }
+            ]
+        },
+        "mfaChallengeStatus": {
+            "description": "Defines the status of an MFA challenge attempt. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CANCELLED",
+                                "EXPIRED",
+                                "FAILED",
+                                "PENDING",
+                                "SUCCESS"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CANCELLED",
+                    "description": "Challenge cancelled"
+                },
+                {
+                    "code": "EXPIRED",
+                    "description": "Challenge expired"
+                },
+                {
+                    "code": "FAILED",
+                    "description": "Challenge failed"
+                },
+                {
+                    "code": "PENDING",
+                    "description": "Challenge pending"
+                },
+                {
+                    "code": "SUCCESS",
+                    "description": "Challenge succeeded"
+                }
+            ]
+        },
+        "mfaEnrollmentStatus": {
+            "description": "Defines the status of a user's enrollment with an MFA method. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACTIVE",
+                                "DISABLED",
+                                "PENDING_VERIFICATION"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACTIVE",
+                    "description": "Active enrollment"
+                },
+                {
+                    "code": "DISABLED",
+                    "description": "Disabled enrollment"
+                },
+                {
+                    "code": "PENDING_VERIFICATION",
+                    "description": "Pending verification"
+                }
+            ]
+        },
+        "mfaMethodType": {
+            "description": "Defines the type of MFA method. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "BACKUP_CODE",
+                                "EMAIL",
+                                "SECURITY_KEY",
+                                "SMS",
+                                "TOTP"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "BACKUP_CODE",
+                    "description": "Backup Code"
+                },
+                {
+                    "code": "EMAIL",
+                    "description": "Email"
+                },
+                {
+                    "code": "SECURITY_KEY",
+                    "description": "Security Key"
+                },
+                {
+                    "code": "SMS",
+                    "description": "SMS verification"
+                },
+                {
+                    "code": "TOTP",
+                    "description": "Authenticator app"
+                }
+            ]
+        },
+        "namePrefix": {
+            "description": "Defines honorific titles for names. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "DR",
+                                "MR",
+                                "MRS",
+                                "MS",
+                                "MX",
+                                "PROF",
+                                "SIR"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "DR",
+                    "description": "Doctor"
+                },
+                {
+                    "code": "MR",
+                    "description": "Mister"
+                },
+                {
+                    "code": "MRS",
+                    "description": "Misses"
+                },
+                {
+                    "code": "MS",
+                    "description": "Miss"
+                },
+                {
+                    "code": "MX",
+                    "description": "Mx"
+                },
+                {
+                    "code": "PROF",
+                    "description": "Professor"
+                },
+                {
+                    "code": "SIR",
+                    "description": "Sir"
+                }
+            ]
+        },
+        "nameSuffix": {
+            "description": "Defines generational or professional suffixes. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CPA",
+                                "ESQ",
+                                "II",
+                                "III",
+                                "IV",
+                                "JR",
+                                "KG",
+                                "MD",
+                                "PE",
+                                "PHD",
+                                "SR"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CPA",
+                    "description": "Certified Public Accountant"
+                },
+                {
+                    "code": "ESQ",
+                    "description": "Esquire"
+                },
+                {
+                    "code": "II",
+                    "description": "The Second"
+                },
+                {
+                    "code": "III",
+                    "description": "The Third"
+                },
+                {
+                    "code": "IV",
+                    "description": "The Fourth"
+                },
+                {
+                    "code": "JR",
+                    "description": "Junior"
+                },
+                {
+                    "code": "KG",
+                    "description": "Knight of the Garter"
+                },
+                {
+                    "code": "MD",
+                    "description": "Doctor of Medicine"
+                },
+                {
+                    "code": "PE",
+                    "description": "Professional Engineer"
+                },
+                {
+                    "code": "PHD",
+                    "description": "Doctor of Philosophy"
+                },
+                {
+                    "code": "SR",
+                    "description": "Senior"
+                }
+            ]
+        },
+        "notificationChannel": {
+            "description": "Defines the delivery channel for a notification. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "EMAIL",
+                                "IN_APP",
+                                "PUSH",
+                                "SMS",
+                                "WEBHOOK"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "EMAIL",
+                    "description": "Email notification"
+                },
+                {
+                    "code": "IN_APP",
+                    "description": "In-App notification"
+                },
+                {
+                    "code": "PUSH",
+                    "description": "Push notification"
+                },
+                {
+                    "code": "SMS",
+                    "description": "SMS notification"
+                },
+                {
+                    "code": "WEBHOOK",
+                    "description": "Webhook notification"
+                }
+            ]
+        },
+        "notificationStatus": {
+            "description": "Defines the delivery status of a notification. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "DELIVERED",
+                                "FAILED",
+                                "QUEUED",
+                                "READ",
+                                "SENT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "DELIVERED",
+                    "description": "Notification delivered"
+                },
+                {
+                    "code": "FAILED",
+                    "description": "Notification failed"
+                },
+                {
+                    "code": "QUEUED",
+                    "description": "Notification queued"
+                },
+                {
+                    "code": "READ",
+                    "description": "Notification read"
+                },
+                {
+                    "code": "SENT",
+                    "description": "Notification sent"
+                }
+            ]
+        },
+        "notificationType": {
+            "description": "Defines the purpose or category of a notification. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACCOUNT_LOCKED",
+                                "PASSWORD_RESET",
+                                "SECURITY_ALERT",
+                                "WELCOME_EMAIL"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACCOUNT_LOCKED",
+                    "description": "Account Locked"
+                },
+                {
+                    "code": "PASSWORD_RESET",
+                    "description": "Password reset request"
+                },
+                {
+                    "code": "SECURITY_ALERT",
+                    "description": "Security alert"
+                },
+                {
+                    "code": "WELCOME_EMAIL",
+                    "description": "Welcome Email"
+                }
+            ]
+        },
+        "objectType": {
+            "description": "Defines the type of entity within the system. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ORGANIZATION",
+                                "BUSINESS_UNIT",
+                                "REGION",
+                                "BRANCH",
+                                "DEPARTMENT",
+                                "DESIGNATION",
+                                "DESK",
+                                "USER",
+                                "GROUP",
+                                "ROLE",
+                                "PERMISSION",
+                                "POLICY"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ORGANIZATION",
+                    "description": "Organization"
+                },
+                {
+                    "code": "BUSINESS_UNIT",
+                    "description": "Business Unit"
+                },
+                {
+                    "code": "REGION",
+                    "description": "Region"
+                },
+                {
+                    "code": "BRANCH",
+                    "description": "Branch"
+                },
+                {
+                    "code": "DEPARTMENT",
+                    "description": "Department"
+                },
+                {
+                    "code": "DESIGNATION",
+                    "description": "Designation"
+                },
+                {
+                    "code": "USER",
+                    "description": "User"
+                },
+                {
+                    "code": "GROUP",
+                    "description": "Group"
+                },
+                {
+                    "code": "ROLE",
+                    "description": "Role"
+                },
+                {
+                    "code": "PERMISSION",
+                    "description": "Permission"
+                },
+                {
+                    "code": "POLICY",
+                    "description": "Policy"
+                }
+            ]
+        },
+        "orgUnitType": {
+            "description": "Defines the type of Org unit within the system. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ORGANIZATION",
+                                "BUSINESS_UNIT",
+                                "REGION",
+                                "BRANCH",
+                                "DEPARTMENT",
+                                "DESK"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ORGANIZATION",
+                    "description": "Organization"
+                },
+                {
+                    "code": "BUSINESS_UNIT",
+                    "description": "Business Unit"
+                },
+                {
+                    "code": "REGION",
+                    "description": "Geographic region"
+                },
+                {
+                    "code": "BRANCH",
+                    "description": "Branch"
+                },
+                {
+                    "code": "DEPARTMENT",
+                    "description": "Department"
+                },
+                {
+                    "code": "DESK",
+                    "description": "Desk"
+                }
+            ]
+        },
+        "passwordStatus": {
+            "description": "Defines the current state of a user's password. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACTIVE",
+                                "EXPIRED",
+                                "RESET_REQUIRED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACTIVE",
+                    "description": "Active password"
+                },
+                {
+                    "code": "EXPIRED",
+                    "description": "Expired password"
+                },
+                {
+                    "code": "RESET_REQUIRED",
+                    "description": "Password reset required"
+                }
+            ]
+        },
+        "phoneType": {
+            "description": "Defines the category for a phone number. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "FAX",
+                                "HOME",
+                                "MOBILE",
+                                "WORK"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "FAX",
+                    "description": "Fax"
+                },
+                {
+                    "code": "HOME",
+                    "description": "Home phone"
+                },
+                {
+                    "code": "MOBILE",
+                    "description": "Mobile phone"
+                },
+                {
+                    "code": "WORK",
+                    "description": "Work phone"
+                }
+            ]
+        },
+        "policyEffect": {
+            "description": "Defines the effect of a policy rule. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ALLOW",
+                                "DENY"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ALLOW",
+                    "description": "Allow access"
+                },
+                {
+                    "code": "DENY",
+                    "description": "Deny access"
+                }
+            ]
+        },
+        "principalType": {
+            "description": "Defines the type of security principal (the entity being granted permissions). The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "GROUP",
+                                "SERVICE_ACCOUNT",
+                                "USER"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "GROUP",
+                    "description": "Group"
+                },
+                {
+                    "code": "SERVICE_ACCOUNT",
+                    "description": "Service account"
+                },
+                {
+                    "code": "USER",
+                    "description": "User account"
+                }
+            ]
+        },
+        "relationshipType": {
+            "description": "Defines the hierarchical relationship between organizational entities. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CHILD_OF",
+                                "OWNED_BY",
+                                "PARENT_OF",
+                                "PEER_OF"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CHILD_OF",
+                    "description": "Child entity"
+                },
+                {
+                    "code": "OWNED_BY",
+                    "description": "Owned By"
+                },
+                {
+                    "code": "PARENT_OF",
+                    "description": "Parent entity"
+                },
+                {
+                    "code": "PEER_OF",
+                    "description": "Peer Of"
+                }
+            ]
+        },
+        "resourceType": {
+            "description": "Defines a standard type for a secured resource. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "API_ENDPOINT",
+                                "DATABASE_TABLE",
+                                "FILE_OBJECT",
+                                "UI_COMPONENT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "API_ENDPOINT",
+                    "description": "API endpoint"
+                },
+                {
+                    "code": "DATABASE_TABLE",
+                    "description": "Database table"
+                },
+                {
+                    "code": "FILE_OBJECT",
+                    "description": "File Object"
+                },
+                {
+                    "code": "UI_COMPONENT",
+                    "description": "UI Component"
+                }
+            ]
+        },
+        "roleType": {
+            "description": "Defines the type of a role, distinguishing between system-managed and custom roles. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CUSTOM",
+                                "SYSTEM"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CUSTOM",
+                    "description": "Custom role"
+                },
+                {
+                    "code": "SYSTEM",
+                    "description": "System role"
+                }
+            ]
+        },
+        "serviceName": {
+            "description": "Defines a standard name for a microservice within the system. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "AUDIT_LOGGING",
+                                "AUTHENTICATION",
+                                "AUTHORIZATION",
+                                "GROUP_MANAGEMENT",
+                                "MFA",
+                                "ORGANIZATION",
+                                "POLICY_MANAGEMENT",
+                                "SESSION_MANAGEMENT",
+                                "USER_MANAGEMENT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "AUDIT_LOGGING",
+                    "description": "Audit Logging service"
+                },
+                {
+                    "code": "AUTHENTICATION",
+                    "description": "Authentication service"
+                },
+                {
+                    "code": "AUTHORIZATION",
+                    "description": "Authorization service"
+                },
+                {
+                    "code": "GROUP_MANAGEMENT",
+                    "description": "Group Management service"
+                },
+                {
+                    "code": "MFA",
+                    "description": "MFA service"
+                },
+                {
+                    "code": "ORGANIZATION",
+                    "description": "Organization service"
+                },
+                {
+                    "code": "POLICY_MANAGEMENT",
+                    "description": "Policy Management service"
+                },
+                {
+                    "code": "SESSION_MANAGEMENT",
+                    "description": "Session Management service"
+                },
+                {
+                    "code": "USER_MANAGEMENT",
+                    "description": "User management service"
+                }
+            ]
+        },
+        "sessionAnomalyType": {
+            "description": "Defines the specific reason a session might be considered high-risk. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "MULTIPLE_FAILED_LOGINS",
+                                "NEW_DEVICE",
+                                "UNUSUAL_LOCATION",
+                                "VELOCITY_CHECK_FAILED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "MULTIPLE_FAILED_LOGINS",
+                    "description": "Multiple Failed Logins"
+                },
+                {
+                    "code": "NEW_DEVICE",
+                    "description": "New device detected"
+                },
+                {
+                    "code": "UNUSUAL_LOCATION",
+                    "description": "Unusual location detected"
+                },
+                {
+                    "code": "VELOCITY_CHECK_FAILED",
+                    "description": "Velocity Check Failed"
+                }
+            ]
+        },
+        "sessionRiskLevel": {
+            "description": "Defines the assessed risk level of a user session. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CRITICAL",
+                                "HIGH",
+                                "LOW",
+                                "MEDIUM"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CRITICAL",
+                    "description": "Critical risk"
+                },
+                {
+                    "code": "HIGH",
+                    "description": "High risk"
+                },
+                {
+                    "code": "LOW",
+                    "description": "Low risk"
+                },
+                {
+                    "code": "MEDIUM",
+                    "description": "Medium risk"
+                }
+            ]
+        },
+        "sessionStatus": {
+            "description": "Defines the lifecycle status of a user session. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACTIVE",
+                                "EXPIRED",
+                                "TERMINATED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACTIVE",
+                    "description": "Active session"
+                },
+                {
+                    "code": "EXPIRED",
+                    "description": "Expired session"
+                },
+                {
+                    "code": "TERMINATED",
+                    "description": "Terminated session"
+                }
+            ]
+        },
+        "sessionTerminationReason": {
+            "description": "Defines the reason a user session was terminated. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ADMIN_REVOCATION",
+                                "IDLE_TIMEOUT",
+                                "TOKEN_EXPIRED",
+                                "USER_LOGOUT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ADMIN_REVOCATION",
+                    "description": "Revoked by admin"
+                },
+                {
+                    "code": "IDLE_TIMEOUT",
+                    "description": "Idle Timeout"
+                },
+                {
+                    "code": "TOKEN_EXPIRED",
+                    "description": "Token Expired"
+                },
+                {
+                    "code": "USER_LOGOUT",
+                    "description": "User logged out"
+                }
+            ]
+        },
+        "sodStatus": {
+            "description": "Defines the Segregation of Duties (SoD) compliance status. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "UNAUTHORIZED",
+                                "AUTHORIZED",
+                                "VERIFIED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "UNAUTHORIZED",
+                    "description": "Unauthorized access"
+                },
+                {
+                    "code": "AUTHORIZED",
+                    "description": "Authorized access"
+                },
+                {
+                    "code": "VERIFIED",
+                    "description": "Verified"
+                }
+            ]
+        },
+        "sortOrder": {
+            "description": "Defines the standard sorting orders. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ASC",
+                                "DESC"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ASC",
+                    "description": "Ascending order"
+                },
+                {
+                    "code": "DESC",
+                    "description": "Descending order"
+                }
+            ]
+        },
+        "tokenStatus": {
+            "description": "Defines the lifecycle status of an authentication token. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACTIVE",
+                                "EXPIRED",
+                                "REVOKED"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACTIVE",
+                    "description": "Active token"
+                },
+                {
+                    "code": "EXPIRED",
+                    "description": "Expired token"
+                },
+                {
+                    "code": "REVOKED",
+                    "description": "Revoked token"
+                }
+            ]
+        },
+        "tokenType": {
+            "description": "Defines the type of an authentication token as per RFC 6749. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "BEARER"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "BEARER",
+                    "description": "Bearer token"
+                }
+            ]
+        },
+        "tokenUsage": {
+            "description": "Defines the intended use of a token. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "ACCESS_TOKEN",
+                                "ID_TOKEN",
+                                "REFRESH_TOKEN"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "ACCESS_TOKEN",
+                    "description": "Access token"
+                },
+                {
+                    "code": "ID_TOKEN",
+                    "description": "ID Token"
+                },
+                {
+                    "code": "REFRESH_TOKEN",
+                    "description": "Refresh token"
+                }
+            ]
+        },
+        "userType": {
+            "description": "Defines the type or category of a user account. The 'code' is the stable identifier.",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/baseEnum"
+                },
+                {
+                    "properties": {
+                        "code": {
+                            "enum": [
+                                "CONTRACTOR",
+                                "EMPLOYEE",
+                                "GUEST",
+                                "SYSTEM_ACCOUNT"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "code": "CONTRACTOR",
+                    "description": "Contractor"
+                },
+                {
+                    "code": "EMPLOYEE",
+                    "description": "Employee"
+                },
+                {
+                    "code": "GUEST",
+                    "description": "Guest"
+                },
+                {
+                    "code": "SYSTEM_ACCOUNT",
+                    "description": "System account"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,373 @@
+﻿@using BlazorAuthJsonApp.Models
+@using BlazorAuthJsonApp.Services
+@using Radzen
+@using Radzen.Blazor
+@inject ILogger<DynamicFormField> Logger
+
+@switch (Field.Type)
+{
+    case FormFieldType.Password:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <ChildContent>
+                <RadzenPassword @bind-Value="@_stringValue"
+                                Placeholder="@GetPlaceholder()"
+                                MaxLength="@Field.MaxLength"
+                                Style="width: 100%;"
+                                Change="@OnValueChange" />
+            </ChildContent>
+            <Helper>
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <small class="text-muted">@Field.Description</small>
+                }
+                @if (Field.IsRequired)
+                {
+                    <span class="text-danger">*</span>
+                }
+            </Helper>
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.Email:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <ChildContent>
+                <RadzenTextBox @bind-Value="@_stringValue"
+                               Placeholder="@GetPlaceholder()"
+                               MaxLength="@Field.MaxLength"
+                               Style="width: 100%;"
+                               Change="@OnValueChange" />
+            </ChildContent>
+            <Helper>
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <small class="text-muted">@Field.Description</small>
+                }
+                @if (Field.IsRequired)
+                {
+                    <span class="text-danger">*</span>
+                }
+            </Helper>
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.Text:
+    case FormFieldType.Phone:
+    case FormFieldType.Url:
+    case FormFieldType.Guid:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <ChildContent>
+                <RadzenTextBox @bind-Value="@_stringValue"
+                               Placeholder="@GetPlaceholder()"
+                               MaxLength="@Field.MaxLength"
+                               ReadOnly="@Field.IsReadOnly"
+                               Style="width: 100%;"
+                               Change="@OnValueChange" />
+            </ChildContent>
+            <Helper>
+                @if (!string.IsNullOrEmpty(Field.Description))
+                {
+                    <small class="text-muted">@Field.Description</small>
+                }
+                @if (Field.IsRequired)
+                {
+                    <span class="text-danger">*</span>
+                }
+                @if (Field.Type == FormFieldType.Guid && string.IsNullOrEmpty(_stringValue))
+                {
+                    <RadzenButton Text="Generate GUID"
+                                  Size="ButtonSize.Small"
+                                  Variant="Variant.Text"
+                                  Click="@GenerateGuid"
+                                  Style="padding: 0; margin-top: 0.5rem;" />
+                }
+            </Helper>
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.TextArea:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <RadzenTextArea @bind-Value="@_stringValue"
+                            Placeholder="@GetPlaceholder()"
+                            MaxLength="@Field.MaxLength"
+                            Rows="4"
+                            Style="width: 100%;"
+                            Change="@OnValueChange" />
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.Integer:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <RadzenNumeric TValue="int"
+                           @bind-Value="@_intValue"
+                           Min="@((int?)Field.Minimum)"
+                           Max="@((int?)Field.Maximum)"
+                           Style="width: 100%;"
+                           Change="@OnValueChange" />
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.Number:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <RadzenNumeric TValue="decimal"
+                           @bind-Value="@_decimalValue"
+                           Min="@Field.Minimum"
+                           Max="@Field.Maximum"
+                           Style="width: 100%;"
+                           Change="@OnValueChange" />
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.Date:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <RadzenDatePicker @bind-Value="@_dateValue"
+                              DateFormat="yyyy-MM-dd"
+                              Style="width: 100%;"
+                              Change="@OnValueChange" />
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.DateTime:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <RadzenDatePicker @bind-Value="@_dateValue"
+                              ShowTime="true"
+                              DateFormat="yyyy-MM-dd HH:mm:ss"
+                              Style="width: 100%;"
+                              Change="@OnValueChange" />
+        </RadzenFormField>
+        break;
+
+    @*  case FormFieldType.Checkbox:
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+            <RadzenCheckBox @bind-Value="@_boolValue" Name="@Field.Name" Change="@HandleCheckboxChange" />
+            <RadzenLabel Text="@Field.Title" For="@Field.Name" Style="cursor: pointer;" />
+        </RadzenStack>
+        break; *@
+
+    case FormFieldType.Select:
+        <RadzenFormField Text="@Field.Title" Variant="Variant.Outlined">
+            <RadzenDropDown @bind-Value="@_stringValue"
+                            Data="@Field.Enum"
+                            Style="width: 100%;"
+                            Change="@OnValueChange" />
+        </RadzenFormField>
+        break;
+
+    case FormFieldType.Object:
+        <RadzenFieldset Text="@Field.Title" Class="mb-3">
+            @if (Field.NestedFields != null)
+            {
+                @foreach (var nestedField in Field.NestedFields)
+                {
+                    <DynamicFormField Field="@nestedField"
+                                      FormData="@FormData"
+                                      OnValueChanged="@OnValueChanged" />
+                }
+            }
+        </RadzenFieldset>
+        break;
+}
+
+@code {
+    [Parameter] public FormFieldDefinition Field { get; set; }
+    [Parameter] public Dictionary<string, object> FormData { get; set; }
+    [Parameter] public EventCallback<(string path, object value)> OnValueChanged { get; set; }
+
+    private string _stringValue;
+    private int _intValue;
+    private decimal _decimalValue;
+    private DateTime? _dateValue;
+    private bool _boolValue;
+
+    protected override void OnParametersSet()
+    {
+        InitializeValue();
+    }
+
+    private void InitializeValue()
+    {
+        var value = GetNestedValue(FormData, Field.Path);
+
+        if (value != null)
+        {
+            switch (Field.Type)
+            {
+                case FormFieldType.Text:
+                case FormFieldType.Email:
+                case FormFieldType.Password:
+                case FormFieldType.Phone:
+                case FormFieldType.Url:
+                case FormFieldType.Guid:
+                case FormFieldType.TextArea:
+                case FormFieldType.Select:
+                    _stringValue = value?.ToString() ?? string.Empty;
+                    break;
+                case FormFieldType.Integer:
+                    //_intValue = value != null ? Convert.ToInt32(value) : 0;
+                    _intValue = TryConvertToInt(value);
+                    break;
+                case FormFieldType.Number:
+                    //_decimalValue = value != null ? Convert.ToDecimal(value) : 0m;
+                    _decimalValue = TryConvertToDecimal(value);
+                    break;
+                case FormFieldType.Date:
+                case FormFieldType.DateTime:
+                    //_dateValue = value != null ? Convert.ToDateTime(value) : DateTime.Today;
+                    _dateValue = TryConvertToDateTime(value);
+                    break;
+                case FormFieldType.Checkbox:
+                    //_boolValue = value != null && Convert.ToBoolean(value);
+                    _boolValue = TryConvertToBool(value);
+                    break;
+            }
+        }
+        else
+        {
+            switch (Field.Type)
+            {
+                case FormFieldType.Text:
+                case FormFieldType.Email:
+                case FormFieldType.Password:
+                case FormFieldType.Phone:
+                case FormFieldType.Url:
+                case FormFieldType.Guid:
+                case FormFieldType.TextArea:
+                case FormFieldType.Select:
+                    _stringValue = string.Empty;
+                    break;
+
+                case FormFieldType.Integer:
+                    _intValue = 0;
+                    break;
+
+                case FormFieldType.Number:
+                    _decimalValue = 0m;
+                    break;
+
+                case FormFieldType.Date:
+                case FormFieldType.DateTime:
+                    _dateValue = DateTime.Today;           // ← safe default for dates
+                    break;
+
+                case FormFieldType.Checkbox:
+                    _boolValue = false;                    // ← most common default for bool
+                    break;
+            }
+            return;
+        }
+    }
+
+    private object GetNestedValue(Dictionary<string, object> dict, string path)
+    {
+        var parts = path.Split('.');
+        object current = dict;
+
+        foreach (var part in parts)
+        {
+            if (current is Dictionary<string, object> currentDict && currentDict.ContainsKey(part))
+            {
+                current = currentDict[part];
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        return current;
+    }
+
+    private async Task OnValueChange()
+    {
+        object value = Field.Type switch
+        {
+            FormFieldType.Text or FormFieldType.Email or FormFieldType.Password or
+            FormFieldType.Phone or FormFieldType.Url or FormFieldType.Guid or
+            FormFieldType.TextArea or FormFieldType.Select => _stringValue,
+            FormFieldType.Integer => _intValue,
+            FormFieldType.Number => _decimalValue,
+            FormFieldType.Date or FormFieldType.DateTime => _dateValue,
+            FormFieldType.Checkbox => _boolValue,
+            _ => null
+        };
+
+        await OnValueChanged.InvokeAsync((Field.Path, value));
+    }
+
+    private int TryConvertToInt(object? value)
+    {
+        if (value == null) return 0;
+        if (value is int i) return i;
+        if (int.TryParse(value.ToString(), out int result)) return result;
+        return 0; // default
+    }
+
+    private decimal TryConvertToDecimal(object? value)
+    {
+        if (value == null) return 0m;
+        if (value is decimal d) return d;
+        if (decimal.TryParse(value.ToString(), out decimal result)) return result;
+        return 0m; // default
+    }
+
+    private DateTime? TryConvertToDateTime(object? value)
+    {
+        if (value == null) return DateTime.Today;
+
+        // Already correct type
+        if (value is DateTime dt) return dt;
+        if (value is DateTimeOffset dto) return dto.DateTime;
+
+        // Try parsing common string formats
+        string str = value.ToString() ?? "";
+        if (string.IsNullOrWhiteSpace(str)) return DateTime.Today;
+
+        if (DateTime.TryParse(str, out DateTime parsed))
+            return parsed;
+
+        // Fallback - better than crashing
+        return DateTime.Today;
+    }
+
+    private bool TryConvertToBool(object? value)
+    {
+        if (value == null) return false;
+        if (value is bool b) return b;
+
+        string str = value.ToString()?.ToLowerInvariant() ?? "";
+        return str is "true" or "1" or "yes" or "on";
+    }
+
+    private async Task HandleCheckboxChange(bool newValue)
+    {
+        _boolValue = newValue;
+        await OnValueChanged.InvokeAsync((Field.Path, newValue));
+    }
+
+    private async Task HandleSelectChange(object newValue)
+    {
+        _stringValue = newValue?.ToString();
+        await OnValueChanged.InvokeAsync((Field.Path, newValue));
+    }
+
+    private void GenerateGuid()
+    {
+        _stringValue = Guid.NewGuid().ToString();
+        OnValueChange();
+    }
+
+    private string GetPlaceholder()
+    {
+        if (!string.IsNullOrEmpty(Field.Description))
+            return Field.Description;
+
+        return Field.Type switch
+        {
+            FormFieldType.Email => "Enter email address",
+            FormFieldType.Password => "Enter password",
+            FormFieldType.Phone => "Enter phone number",
+            FormFieldType.Url => "Enter URL",
+            FormFieldType.Guid => "Enter GUID or generate one",
+            _ => $"Enter {Field.Title}"
+        };
+    }
+}

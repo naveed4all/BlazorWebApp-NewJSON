@@ -67,6 +67,31 @@ namespace BlazorWebApp.Services
             return errors;
         }
 
+        public List<string> ValidateFieldWithDependency(
+            FormField field,
+            object? value,
+            Dictionary<string, FormField>? allFields = null)
+        {
+            var errors = ValidateField(field, value);
+
+            // Cross-field validation: confirmPassword must match password
+            if (field.Name == "confirmPassword" && allFields != null)
+            {
+                if (allFields.TryGetValue("password", out var passwordField))
+                {
+                    var passwordValue = passwordField.Value?.ToString() ?? "";
+                    var confirmValue = value?.ToString() ?? "";
+
+                    if (passwordValue != confirmValue)
+                    {
+                        errors.Add("Passwords do not match");
+                    }
+                }
+            }
+
+            return errors;
+        }
+               
         private void ValidateString(FormField field, string? value, List<string> errors)
         {
             if (string.IsNullOrEmpty(value))
@@ -209,6 +234,15 @@ namespace BlazorWebApp.Services
                 errors.Add($"{field.Label ?? field.Name} must be at most {field.MaxLength} digits");
         }
 
+        private void ValidateUrl(FormField field, string? value, List<string> errors)
+        {
+            if (string.IsNullOrEmpty(value))
+                return;
+
+            if (!Uri.TryCreate(value, UriKind.Absolute, out _))
+                errors.Add($"{field.Label ?? field.Name} must be a valid URL (e.g., https://example.com)");
+        }
+
         private void ValidateNumber(FormField field, object? value, List<string> errors)
         {
             if (value == null)
@@ -279,16 +313,7 @@ namespace BlazorWebApp.Services
 
             if (!bool.TryParse(value.ToString(), out _))
                 errors.Add($"{field.Label ?? field.Name} must be a valid boolean value");
-        }
-
-        private void ValidateUrl(FormField field, string? value, List<string> errors)
-        {
-            if (string.IsNullOrEmpty(value))
-                return;
-
-            if (!Uri.TryCreate(value, UriKind.Absolute, out _))
-                errors.Add($"{field.Label ?? field.Name} must be a valid URL (e.g., https://example.com)");
-        }
+        }     
 
         private void ValidateArray(FormField field, object? value, List<string> errors)
         {
@@ -393,5 +418,10 @@ namespace BlazorWebApp.Services
             // Generic message
             return $"{fieldName} format is invalid. Expected pattern: {field.Pattern}";
         }
-    }    
+
+        public bool IsFieldDirty(FormField field, object? currentValue)
+        {
+            return currentValue?.ToString() != field.LastValidationValue?.ToString();
+        }
+    }
 }

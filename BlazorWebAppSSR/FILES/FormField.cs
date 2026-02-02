@@ -35,7 +35,18 @@
         public bool IsValid { get; set; } = false;
         public bool HasBeenValidated { get; set; } = false;
 
+        public bool IsDirty { get; set; } = false;
+        public object? LastValidationValue { get; set; }
+
+        public string? DependsOn { get; set; }
+        public string? DependencyCondition { get; set; }
+
         public Type? EnumValueType { get; set; }
 
+    }
+
+    public class DynamicFormModel
+    {
+        public Dictionary<string, string?> Values { get; set; } = new();
     }
 }

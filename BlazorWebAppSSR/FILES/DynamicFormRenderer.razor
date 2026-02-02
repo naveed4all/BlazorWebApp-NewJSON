@@ -30,7 +30,8 @@
         {
             @foreach (var field in Fields)
             {
-                <DynamicFormField Field="field" OnValidate="@OnFieldValidated" />
+                <!-- Pass all fields as parent context for cross-field validation -->
+                <DynamicFormField Field="field" Model="Model" ParentFields="@GetFieldDictionary()" OnFieldChanged="OnFieldChanged" />
             }
         }
         else
@@ -40,7 +41,7 @@
             </RadzenAlert>
         }
     </RadzenStack>
-
+    
     <!-- Validation Summary shows all errors before submit -->
     @if (_validationErrors.Count > 0)
     {
@@ -75,16 +76,22 @@
     [Parameter] public string? FormTitle { get; set; }
     [Parameter] public string? FormDescription { get; set; }
     [Parameter] public List<FormField> Fields { get; set; } = new();
+    [Parameter, EditorRequired] public DynamicFormModel Model { get; set; }
+    [Parameter]
+    public EventCallback<string> OnFieldChanged { get; set; }
 
     /* ===================== STATE ===================== */
 
     private readonly List<string> _validationErrors = new();
 
     [Parameter]
-    public string FormName { get; set; } = "dynamic-form";
+    public string FormName { get; set; } = "dynamic-json-form";
 
     [Parameter]
     public EventCallback<Dictionary<string, object?>> OnSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValidateSingleField { get; set; }
 
     private FormValidator _validator = new();
     private string? _submitMessage;
@@ -132,9 +139,45 @@
 
     private void ValidateFieldsRecursive(List<FormField> fields, ref bool isValid)
     {
+        var fieldDict = GetFieldDictionary();
+
         foreach (var field in fields)
         {
-            var errors = _validator.ValidateField(field, field.Value);
+            List<string> errors;
+            Model.Values.TryGetValue(field.Name, out var value);
+            // Use cross-field validation for confirmPassword
+            if (field.Name == "confirmPassword" && fieldDict != null)
+            {
+                errors = _validator.ValidateFieldWithDependency(field, value, fieldDict);/* field.Value */
+            }
+            else
+            {                
+               errors = _validator.ValidateField(field, value);
+                 //_validator.ValidateField(field, field.Value);
+            }
+
+            field.HasBeenValidated = true;
+            field.IsValid = errors.Count == 0;
+            field.ValidationMessage = errors.FirstOrDefault();
+
+            if (errors.Count > 0)
+            {
+                isValid = false;
+                _validationErrors.AddRange(errors);
+            }
+
+            if (field.NestedFields?.Count > 0)
+                ValidateFieldsRecursive(field.NestedFields, ref isValid);
+        }
+    }
+
+    private void ValidateFieldsRecursive_(List<FormField> fields, ref bool isValid)
+    {
+        foreach (var field in fields)
+        {
+            Model.Values.TryGetValue(field.Name, out var value);
+           var errors = _validator.ValidateField(field, value);
+             // _validator.ValidateField(field, field.Value);
 
             field.HasBeenValidated = true;
             field.IsValid = errors.Count == 0;
@@ -183,12 +226,12 @@
                      field.NestedFields?.Count > 0)
             {
                 data[field.Name] = field.NestedFields
-                    .Select(f => f.Value)
+                    .Select(f => Model.Values[f.Name])
                     .ToList();
             }
             else
             {
-                data[field.Name] = field.Value;
+                data[field.Name] = Model.Values[field.Name];
             }
         }
     }
@@ -201,12 +244,22 @@
         {
             field.Value = field.DefaultValue;
             field.IsValid = false;
-            field.HasBeenValidated = false;
+            field.HasBeenValidated = false;            
             field.ValidationMessage = null;
 
             if (field.NestedFields?.Any() == true && field.NestedFields?.Count > 0)
                 ResetFieldsRecursive(field.NestedFields);
         }
+    }
+
+    private Dictionary<string, FormField> GetFieldDictionary()
+    {
+        var dict = new Dictionary<string, FormField>();
+        foreach (var field in Fields)
+        {
+            dict[field.Name] = field;
+        }
+        return dict;
     }
 
     async ValueTask IAsyncDisposable.DisposeAsync()

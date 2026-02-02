@@ -1,0 +1,215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "../schemas/org/_wt_common-types.org-structure.v1.schema.json",
+  "title": "Organizational Hierarchy",
+  "description": "Defines the complete hierarchical structure of an organization OR individual components and collections of those components.",
+  "version": "1.0.0",
+  "oneOf": [
+    {
+      "title": "Full Organizational Hierarchy",
+      "description": "The complete, nested organizational tree.",
+      "type": "object",
+      "properties": {
+        "organization": {
+          "$ref": "#/definitions/organization"
+        }
+      },
+      "required": [
+        "organization"
+      ]
+    },
+    {
+      "title": "Single Organizational Unit",
+      "description": "A single organizational unit, such as a branch, department, or region.",
+      "$ref": "#/definitions/organizationalUnit"
+    },
+    {
+      "title": "Organizational Unit Collection",
+      "description": "A list of organizational units.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/organizationalUnit"
+      }
+    }
+  ],
+  "definitions": {
+    "organization": {
+      "title": "Root Organization",
+      "description": "The root organization entity, containing its business units.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/organizationalUnit"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "businessUnits": {
+              "description": "A list of business units belonging to the organization.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/businessUnit"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "businessUnits"
+          ]
+        }
+      ]
+    },
+    "organizationalUnit": {
+      "title": "Organizational Unit",
+      "description": "A reusable definition for any entity within the organization, such as a company, region, department, or branch.",
+      "type": "object",
+      "properties": {
+        "orgUnitHeader": {
+          "description": "Core identifying information for the organizational unit.",
+          "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/orgUnitHeaderEntry"
+        },
+        "contactDetails": {
+          "description": "A collection of contact details for the unit.",
+          "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/contactDetailEntry"
+        },
+        "addresses": {
+          "description": "A list of physical addresses associated with the unit.",
+          "type": "array",
+          "items": {
+            "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/addressEntry"
+          }
+        },
+        "links": {
+          "description": "Relevant web links for the organizational unit.",
+          "type": "object",
+          "properties": {
+            "logo": {
+              "type": "string",
+              "format": "uri"
+            },
+            "website": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "auditTrace": {
+          "description": "Audit trail information for the organizational unit.",
+          "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/auditTraceEntry"
+        }
+      },
+      "required": [
+        "orgUnitHeader"
+      ]
+    },
+    "businessUnit": {
+      "title": "Business Unit",
+      "description": "A business unit within the organization.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/organizationalUnit"
+        },
+        {
+          "properties": {
+            "regions": {
+              "description": "A list of regions belonging to the business unit.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/region"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "regions"
+          ]
+        }
+      ]
+    },
+    "region": {
+      "title": "Region",
+      "description": "A region within a business unit.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/organizationalUnit"
+        },
+        {
+          "properties": {
+            "branches": {
+              "description": "A list of branches belonging to the region.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/branch"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "branches"
+          ]
+        }
+      ]
+    },
+    "branch": {
+      "title": "Branch",
+      "description": "A branch within a region.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/organizationalUnit"
+        },
+        {
+          "properties": {
+            "departments": {
+              "description": "A list of departments belonging to the branch.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/department"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "departments"
+          ]
+        }
+      ]
+    },
+    "department": {
+      "title": "Department",
+      "description": "A department within a branch.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/organizationalUnit"
+        },
+        {
+          "properties": {
+            "desks": {
+              "description": "A list of desks belonging to the department.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/desk"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "desks"
+          ]
+        }
+      ]
+    },
+    "desk": {
+      "title": "Desk",
+      "description": "A desk within a department.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/organizationalUnit"
+        }
+      ]
+    }
+  }
+}

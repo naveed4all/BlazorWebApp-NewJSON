@@ -1,0 +1,277 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "../schemas/common/user-object.v1.schema.json",
+  "title": "User",
+  "description": "A single, comprehensive user object, including all personal, contact, and organizational details. This schema is intended to be the base definition for a user resource.",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "description": "The unique, server-generated identifier for the user (UUID).",
+      "type": "string",
+      "format": "uuid",
+      "readOnly": true
+    },
+    "loginName": {
+      "description": "The user's unique login name.",
+      "type": "string",
+      "maxLength": 100
+    },
+    "password": {
+      "description": "The user's password. This field is write-only and will never be returned in a response.",
+      "type": "string",
+      "writeOnly": true
+    },
+    "employeeId": {
+      "description": "The user's employee ID.",
+      "type": "string",
+      "maxLength": 50
+    },
+    "parentOrgUnitType": {
+      "$ref": "_wt_enumerations.v1.schema.json#/definitions/orgUnitType"
+    },
+    "parentOrgUnitId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The unique identifier of the parent entity, establishing a hierarchy.",
+      "readOnly": true,
+      "examples": [
+        "f4a8e7b2-6c3d-41a9-bf50-123456789abc"
+      ]
+    },
+    "designation": {
+      "$ref": "_wt_common-types.designations.v1.schema.json#/definitions/designationEntry"
+    },
+    "contactDetails": {
+      "$ref": "#/$defs/userContactDetails"
+    },
+    "addresses": {
+      "description": "An optional list of the user's physical addresses. If provided, exactly one address must be marked as primary.",
+      "type": "array",
+      "items": {
+        "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/addressEntry"
+      }
+    },
+    "userStatus": {
+      "$ref": "_wt_enumerations.v1.schema.json#/definitions/generalStatus"
+    },
+    "sodStatus": {
+      "$ref": "_wt_enumerations.v1.schema.json#/definitions/sodStatus"
+    }
+  },
+  "required": [
+    "loginName",
+    "employeeId",
+    "parentOrgUnitType",
+    "parentOrgUnitId",
+    "userStatus",
+    "contactDetails"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "addresses": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "addresses"
+        ]
+      },
+      "then": {
+        "properties": {
+          "addresses": {
+            "$ref": "#/$defs/arrayWithExactlyOnePrimary"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "arrayWithExactlyOnePrimary": {
+      "description": "A reusable definition to ensure an array contains exactly one item where 'isPrimary' is true.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "isPrimary": {
+                "const": true
+              }
+            },
+            "required": [
+              "isPrimary"
+            ]
+          }
+        },
+        {
+          "not": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "isPrimary": {
+                  "const": true
+                }
+              },
+              "required": [
+                "isPrimary"
+              ]
+            },
+            "minItems": 2
+          }
+        }
+      ]
+    },
+    "userContactDetails": {
+      "title": "User Contact Details",
+      "description": "A user-specific contact object that requires a person's name and at least one primary email address.",
+      "allOf": [
+        {
+          "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/contactDetailEntry"
+        },
+        {
+          "properties": {
+            "emails": {
+              "description": "A list of the user's email addresses. Exactly one email must be marked as primary.",
+              "minItems": 1,
+              "$ref": "#/$defs/arrayWithExactlyOnePrimary"
+            },
+            "phones": {
+              "description": "An optional list of the user's phone numbers. If provided, exactly one phone must be marked as primary.",
+              "type": "array",
+              "items": {
+                "$ref": "_wt_common-types.collection.v1.schema.json#/definitions/phoneEntry"
+              }
+            }
+          },
+          "required": [
+            "contactPersonName",
+            "emails"
+          ]
+        },
+        {
+          "if": {
+            "properties": {
+              "phones": {
+                "minItems": 1
+              }
+            },
+            "required": [
+              "phones"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phones": {
+                "$ref": "#/$defs/arrayWithExactlyOnePrimary"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "comment": "Example 1: A complete user profile for a new employee.",
+      "value": {
+        "loginName": "susan.smith",
+        "employeeId": "EMP12345",
+        "parentOrgUnitType": {
+          "code": "DEPARTMENT"
+        },
+        "parentOrgUnitId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "designation": {
+          "id": "c7a4d5e7-5b6c-4f1a-8e9d-0a1b2c3d4e5f",
+          "fullName": "Senior Software Engineer"
+        },
+        "userStatus": {
+          "code": "ACTIVE"
+        },
+        "sodStatus": {
+          "code": "VERIFIED"
+        },
+        "contactDetails": {
+          "contactPersonName": {
+            "firstName": "Susan",
+            "lastName": "Smith",
+            "isPrimary": true
+          },
+          "emails": [
+            {
+              "type": {
+                "code": "WORK"
+              },
+              "email": "susan.smith@example.com",
+              "isPrimary": true
+            }
+          ],
+          "phones": [
+            {
+              "type": {
+                "code": "MOBILE"
+              },
+              "phoneNumber": "+14165550199",
+              "isPrimary": true
+            },
+            {
+              "type": {
+                "code": "WORK"
+              },
+              "phoneNumber": "+14165550200",
+              "isPrimary": false
+            }
+          ]
+        },
+        "addresses": [
+          {
+            "type": {
+              "code": "HOME"
+            },
+            "line1": "123 Main St",
+            "city": "Anytown",
+            "state": "ON",
+            "postalCode": "L4L 1A1",
+            "country": "CA",
+            "isPrimary": true
+          }
+        ]
+      }
+    },
+    {
+      "comment": "Example 2: A minimal user profile for a contractor, pending verification.",
+      "value": {
+        "loginName": "john.doe",
+        "employeeId": "C-98765",
+        "parentOrgUnitType": {
+          "code": "ORGANIZATION"
+        },
+        "parentOrgUnitId": "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
+        "designation": {
+          "id": "d8b5e6f8-6c7d-5g2b-9f0e-1b2c3d4e5f6a",
+          "fullName": "QA Consultant"
+        },
+        "userStatus": {
+          "code": "INACTIVE"
+        },
+        "contactDetails": {
+          "contactPersonName": {
+            "firstName": "John",
+            "lastName": "Doe",
+            "isPrimary": true
+          },
+          "emails": [
+            {
+              "type": {
+                "code": "WORK"
+              },
+              "email": "j.doe@consulting.com",
+              "isPrimary": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

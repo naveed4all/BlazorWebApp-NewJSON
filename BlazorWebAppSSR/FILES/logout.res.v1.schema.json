@@ -1,0 +1,37 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "../schemas/authnmgmt/auth/logout/logout.res.v1.schema.json",
+    "title": "Logout Response",
+    "description": "Response payload for logout. correlationId is not required in response.",
+    "type": "object",
+    "properties": {       
+        "data": {
+            "$ref": "../schemas/entities/session-object.v1.schema.json"
+        }
+    },
+    "required": [
+        "logout"
+    ],
+    "additionalProperties": false,
+    "examples": [
+        {          
+            "data": {
+                "session": {
+                    "id": "f13ec217-12d0-4ab5-595d-08de16d8b09b",
+                    "userId": "f3c7291e-0746-4a5a-ae1f-08de16d86836",
+                    "terminalId": "30e1da8d-2677-4d27-84c5-2af7977ccf8e",
+                    "sessionStatusId": 1,
+                    "status": "ACTIVE"
+                },
+                "auditTrace": {
+                    "orgUnitStatusId": 0,
+                    "sodStatusId": 0,
+                    "createdBy": "6193887d-aaa8-4c38-acc2-71f53963600e",
+                    "createdDate": "2025-10-29T10:48:26.483114Z",
+                    "lastModifiedBy": null,
+                    "lastModifiedDate": "2025-10-29T10:48:26.483034Z"
+                }
+            }
+        }
+    ]
+}

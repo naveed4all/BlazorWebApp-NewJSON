@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.delete/delete-user.req.v1.schema.json",
+  "title": "Delete User Request",
+  "description": "Schema for deleting (or deactivating) a user.",
+  "type": "object",
+  "properties": {
+    "messageHeader": {
+      "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+    },
+    "userId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The unique identifier to delete the entry.",
+        "examples": [
+        "12345678-1234-1234-1234-123456789012"
+        ]
+    },
+    "deleteType": {
+      "type": "string",
+      "enum": ["soft", "hard"],
+      "default": "soft",
+      "description": "Soft = deactivate, Hard = permanent deletion"
+    }
+  },
+  "required": ["messageHeader", "userId"],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "5d6f7a8b-9c0d-4e1f-8123-456789abcdef",
+        "messageTimeStamp": "2025-09-10T21:00:00.000Z"
+      },
+      "userId": "12345678-1234-1234-1234-123456789012"
+    },
+    {
+      "messageHeader": {
+        "messageId": "7a6b5c4d-3e2f-4d1c-9123-abcdef987654",
+        "correlationId": "b3a2c1d4-5f6e-7a8b-9c0d-1e2f3a4b5c6d",
+        "messageType": { "code": "REQUEST" },
+        "messageTimeStamp": "2025-09-10T21:05:15.000Z",
+        "source": "admin-portal"
+      },
+      "userId": "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
+      "deleteType": "soft"
+    },
+    {
+      "messageHeader": {
+        "messageId": "aa11bb22-cc33-dd44-ee55-ff6677889900",
+        "correlationId": "11223344-5566-7788-99aa-bbccddeeff00",
+        "messageType": { "code": "COMMAND" },
+        "messageTimeStamp": "2025-09-10T21:10:45.000Z",
+        "priority": { "code": "HIGH" },
+        "source": "usermgmt-service"
+      },
+      "userId": "a9f1f3b8-7c1b-44d5-89f1-111222333444",
+      "deleteType": "hard"
+    },
+    {
+      "messageHeader": {
+        "messageId": "c1d2e3f4-5678-90ab-cdef-1234567890ab",
+        "correlationId": "d4c3b2a1-f0e9-8765-4321-ba0987654321",
+        "messageType": { "code": "REQUEST" },
+        "messageTimeStamp": "2025-09-10T21:15:30.000Z",
+        "source": "hr-service",
+        "metadata": {
+          "requestedBy": "hr-admin",
+          "reason": "Employee offboarding"
+        }
+      },
+      "userId": "e1e33f22-1234-4a77-bbc3-445566778899",
+      "deleteType": "soft"
+    }
+  ]
+}

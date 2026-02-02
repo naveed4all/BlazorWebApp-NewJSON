@@ -39,14 +39,7 @@ namespace BlazorWebApp.Services
                 schema.Properties,
                 schema.Required,
                 parentPath: string.Empty);
-
-            //foreach (var (propertyName, property) in schema.Properties)
-            //{
-            //    var field = CreateFormField(propertyName, property, parentPath, schema);
-            //    fields.Add(field);
-            //}
-
-            //return fields;
+         
         }
 
         /* ===================== INTERNAL PIPELINE ===================== */
@@ -100,6 +93,12 @@ namespace BlazorWebApp.Services
                 Attributes = new Dictionary<string, object>()
             };
 
+            if (name.Equals("confirmPassword", StringComparison.OrdinalIgnoreCase))
+            {
+                field.DependsOn = "password";
+                field.DependencyCondition = "must-match";
+            }
+
             field.FieldType = DetermineFieldType(property, field);
 
             /* ---------- ENUM / SELECT ---------- */
@@ -149,66 +148,6 @@ namespace BlazorWebApp.Services
 
             return field;
         }
-
-
-        //private FormField CreateFormField(string name, SchemaProperty property, string parentPath, SchemaProperty parentSchema)
-        //{
-        //    var field = new FormField
-        //    {
-        //        Name = string.IsNullOrEmpty(parentPath) ? name : $"{parentPath}.{name}",
-        //        Label = property.Title ?? ToTitleCase(name),
-        //        Description = property.Description,
-        //        IsRequired = parentSchema.IsRequired(name),
-        //        DefaultValue = property.Default,
-        //        Value = property.Default,
-        //        MinLength = property.MinLength,
-        //        MaxLength = property.MaxLength,
-        //        Minimum = property.Minimum,
-        //        Maximum = property.Maximum,
-        //        Pattern = property.Pattern,
-        //        Attributes = new Dictionary<string, object>()
-        //    };
-
-        //    field.FieldType = DetermineFieldType(property, field);
-
-        //    // Handle enum/select
-        //    if (property.Enum != null && property.Enum?.Count > 0)
-        //    {
-        //        field.AllowedValues = property.Enum
-        //            .Select(e => e?.ToString() ?? string.Empty)
-        //            .Where(e => !string.IsNullOrEmpty(e))
-        //            .ToList();
-
-        //        field.EnumValueType = property.Enum.First() switch
-        //        {
-        //            int => typeof(int),
-        //            long => typeof(long),
-        //            decimal => typeof(decimal),
-        //            _ => typeof(string)
-        //        };
-
-        //        field.FieldType = FieldTypeConstants.Select;
-        //    }
-           
-
-        //    // Handle nested objects
-        //    if (property.Type == JsonSchemaTypeConstants.Object && property.Properties != null)
-        //    {
-        //        field.NestedFields = GenerateFormFields(property, field.Name);
-        //    }
-
-        //    // Handle arrays
-        //    if (property.Type == JsonSchemaTypeConstants.Array && property.Items != null)
-        //    {
-        //        field.ArrayItemType = property.Items.Type ?? JsonSchemaTypeConstants.Object;
-        //        if (property.Items.Properties != null)
-        //        {
-        //            field.NestedFields = GenerateFormFields(property.Items, $"{field.Name}[]");
-        //        }
-        //    }
-
-        //    return field;
-        //}
 
         /* ===================== FIELD TYPE MAPPING ===================== */
 

@@ -146,11 +146,11 @@
 
     protected override async Task OnInitializedAsync()
     {                     
-        SelectedCategory = "registerschema";        
-        SelectedSchemaName = "registerschema";
+        // SelectedCategory = "registerschema";        
+        // SelectedSchemaName = "registerschema";
 
-        // SelectedCategory = "testschema";
-        // SelectedSchemaName = "test-schema";
+        SelectedCategory = "usermgmt";
+        SelectedSchemaName = "post-user.req.v1.schema";
 
         _editContext = new EditContext(Model);
         MessageStore = new ValidationMessageStore(_editContext);

@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/delete-user/delete-user.res.v1.schema.json",
+  "title": "Delete User Response",
+  "description": "Response payload for delete user request. Can be Success or Error.",
+  "type": "object",
+  "anyOf": [
+    {
+      "title": "Success Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The unique identifier of the deleted user."
+            },
+            "deleteType": {
+              "type": "string",
+              "enum": ["soft", "hard"],
+              "description": "Indicates whether the user was deactivated (soft) or permanently removed (hard)."
+            },
+            "status": {
+              "type": "string",
+              "enum": ["Deleted", "Deactivated"],
+              "description": "Business-level status after deletion."
+            }
+          },
+          "required": ["userId", "deleteType", "status"]
+        }
+      },
+      "required": ["messageHeader", "result"]
+    },
+    {
+      "title": "Error Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "allOf": [
+            {
+              "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+            },
+            {
+              "type": "object",
+              "required": ["correlationId"]
+            }
+          ]
+        },
+        "apiErrors": {
+          "type": "array",
+          "description": "A collection of API-level errors, if any.",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/apiError"
+          }
+        },
+        "validationErrors": {
+          "type": "array",
+          "description": "A collection of record-level validation errors, if any.",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/validationError"
+          }
+        }
+      },
+      "required": ["messageHeader"],
+      "anyOf": [
+        { "required": ["apiErrors"] },
+        { "required": ["validationErrors"] }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "c1d2e3f4-5678-90ab-cdef-1234567890ab",
+        "correlationId": "d4c3b2a1-f0e9-8765-4321-ba0987654321",
+        "messageType": { "code": "RESPONSE" },
+        "messageTimeStamp": "2025-09-10T21:16:00.000Z",
+        "source": "usermgmt-service",
+        "status": "Success"
+      },
+      "result": {
+        "userId": "e1e33f22-1234-4a77-bbc3-445566778899",
+        "deleteType": "soft",
+        "status": "Deactivated"
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "c1d2e3f4-5678-90ab-cdef-1234567890ab",
+        "correlationId": "d4c3b2a1-f0e9-8765-4321-ba0987654321",
+        "messageType": { "code": "RESPONSE" },
+        "messageTimeStamp": "2025-09-10T21:16:05.000Z",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "apiErrors": [
+        {
+          "code": "USER_NOT_FOUND",
+          "message": "No user found with the provided userId."
+        }
+      ]
+    },
+    {
+      "messageHeader": {
+        "messageId": "c1d2e3f4-5678-90ab-cdef-1234567890ab",
+        "correlationId": "d4c3b2a1-f0e9-8765-4321-ba0987654321",
+        "messageType": { "code": "RESPONSE" },
+        "messageTimeStamp": "2025-09-10T21:16:10.000Z",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "validationErrors": [
+        {
+          "field": "userId",
+          "code": "INVALID_FORMAT",
+          "message": "The userId is not a valid UUID."
+        },
+        {
+          "field": "deleteType",
+          "code": "INVALID_VALUE",
+          "message": "deleteType must be either 'soft' or 'hard'."
+        }
+      ]
+    }
+  ]
+}
