@@ -1,0 +1,159 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://wt-it.net/schemas/authnmgmt/auth/verify-email-otp/verify-email-otp.res.v1.schema.json",
+    "title": "Verify Email OTP Response",
+    "description": "Response payload for verify email otp. correlationId is not response in request.",
+    "type": "object",
+    "properties": {
+        "messageHeader": {
+            "allOf": [
+                {
+                    "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+                },
+                {
+                    "not": {
+                        "required": [
+                            "correlationId"
+                        ]
+                    }
+                }
+            ]
+        },
+        "date": {
+            "type": "object",
+            "description": "Verify Email OTP response data",
+            "properties": {
+                "user": {
+                    "$ref": "https://wt-it.net/schemas/common/_wt_common_user-object.v1.schema.json"
+                },
+                "session": {
+                    "$ref": "https://wt-it.net/schemas/entities/session-object.v1.schema.json"
+                },
+                "token": {
+                    "$ref": "https://wt-it.net/schemas/entities/token-object.v1.schema.json"
+                },
+                "required": [
+                    "user"
+                ]
+            }
+        }
+    },
+    "required": [
+        "messageHeader",
+        "data"
+    ],
+    "additionalProperties": false,
+    "examples": [
+        {
+            "messageHeader": null,
+            "data": {
+                "user": {
+                    "baseHeaderResponse": {
+                        "entityHeader": {
+                            "id": "f3c7291e-0746-4a5a-ae1f-08de16d86836",
+                            "loginName": "Nina.Toy",
+                            "employeeId": "s",
+                            "parentOrgUnitId": "2aabeadd-943f-4bbf-7a6c-08de0b12b471",
+                            "isGlobalAdmin": false,
+                            "isTotpEnabled": false,
+                            "isEmailOTPEnabled": false,
+                            "isSMSOTPEnabled": false
+                        },
+                        "auditTrace": {
+                            "orgUnitStatusId": 1,
+                            "sodStatusId": 1,
+                            "createdBy": "6193887d-aaa8-4c38-acc2-71f53963600e",
+                            "createdDate": "2025-10-29T10:46:24.956976",
+                            "lastModifiedBy": "6193887d-aaa8-4c38-acc2-71f53963600e",
+                            "lastModifiedDate": "2025-10-29T10:46:24.956976"
+                        }
+                    },
+                    "contactDetails": {
+                        "contactDetailId": "f1f12bf9-14d5-45fa-ceb1-08de16d86838",
+                        "contactPersonName": {
+                            "nameId": "9c474249-9b9c-405f-896b-08de16d8683c",
+                            "prefix": null,
+                            "firstName": "Test",
+                            "middleName": null,
+                            "lastName": "Chen",
+                            "suffix": null,
+                            "isPrimary": false,
+                            "displayName": "Test Chen",
+                            "metadata": null
+                        },
+                        "emails": [
+                            {
+                                "emailId": "57921e23-2c11-4d8e-d6fb-08de16d8683b",
+                                "type": {
+                                    "code": "WORK",
+                                    "description": "Work email address"
+                                },
+                                "email": "m.chen@nexusgroup.com",
+                                "isPrimary": true,
+                                "status": null,
+                                "verificationDate": null,
+                                "metadata": null
+                            }
+                        ],
+                        "phones": [
+                            {
+                                "phoneId": "2b1a1384-7a8a-4c61-89a1-08de16d8683d",
+                                "type": {
+                                    "code": "WORK",
+                                    "description": "Work Phone"
+                                },
+                                "phoneNumber": "0092-308-4344434",
+                                "extension": null,
+                                "isPrimary": true,
+                                "isVerified": false,
+                                "metadata": null
+                            }
+                        ]
+                    },
+                    "addresses": [
+                        {
+                            "addressId": "b23c4b85-855e-4b83-330f-08de16d8683a",
+                            "type": {
+                                "code": "WORK",
+                                "description": "Work or Office Address"
+                            },
+                            "line1": "77 Canary Wharf",
+                            "line2": null,
+                            "city": "London",
+                            "state": "London",
+                            "postalCode": "E14 4AJ",
+                            "country": "GB",
+                            "isPrimary": true,
+                            "isMailing": false,
+                            "metadata": null
+                        }
+                    ]
+                },
+                "session": {
+                    "session": {
+                        "id": "f13ec217-12d0-4ab5-595d-08de16d8b09b",
+                        "userId": "f3c7291e-0746-4a5a-ae1f-08de16d86836",
+                        "terminalId": "30e1da8d-2677-4d27-84c5-2af7977ccf8e",
+                        "sessionStatusId": 1,
+                        "status": "ACTIVE"
+                    },
+                    "auditTrace": {
+                        "orgUnitStatusId": 0,
+                        "sodStatusId": 0,
+                        "createdBy": "6193887d-aaa8-4c38-acc2-71f53963600e",
+                        "createdDate": "2025-10-29T10:48:26.483114Z",
+                        "lastModifiedBy": null,
+                        "lastModifiedDate": "2025-10-29T10:48:26.483034Z"
+                    }
+                },
+                "token": {
+                    "id": "a86a1355-1d5d-42ca-9824-9cd16ec737fd",
+                    "sessionId": "f13ec217-12d0-4ab5-595d-08de16d8b09b",
+                    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJTZXNzaW9uSWQiOiJmMTNlYzIxNy0xMmQwLTRhYjUtNTk1ZC0wOGRlMTZkOGIwOWIiLCJVc2VySWQiOiJmM2M3MjkxZS0wNzQ2LTRhNWEtYWUxZi0wOGRlMTZkODY4MzYiLCJUZXJtaW5hbElkIjoiMzBlMWRhOGQtMjY3Ny00ZDI3LTg0YzUtMmFmNzk3N2NjZjhlIiwiZXhwIjoxNzYxNzM1MDg2LCJpc3MiOiJZb3VySXNzdWVySGVyZSIsImF1ZCI6IllvdXJBdWRpZW5jZUhlcmUifQ.yAfTFuz2fi-k7vloyF72wOch8kV-JOWeBH9jNlKnzsA",
+                    "accessTokenStatusId": 1,
+                    "status": "Active"
+                }
+            }
+        }
+    ]
+}

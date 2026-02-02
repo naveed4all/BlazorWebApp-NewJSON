@@ -1,0 +1,382 @@
+﻿@page "/users/create"
+@layout MainLayout
+@using BlazorAuthJsonApp.Components.Forms
+@using BlazorAuthJsonApp.Components.Layout
+@using BlazorAuthJsonApp.Services.Security
+@using BlazorAuthJsonApp.Services.Gateway
+@using BlazorAuthJsonApp.Models
+@using Radzen
+@using Radzen.Blazor
+@inject IAuthenticationService AuthService
+@inject IApiGatewayService GatewayService
+@inject NavigationManager Navigation
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+@inject ILogger<UserCreation> Logger
+
+<PageTitle>Create User</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <RadzenCard Class="shadow-sm">
+                <RadzenStack Gap="2rem">
+                    <!-- Header -->
+                    <div class="text-center">
+                        <RadzenText TextStyle="TextStyle.H4" Class="mb-2">
+                            <RadzenIcon Icon="person_add" Class="me-2" />
+                            Create New User
+                        </RadzenText>
+                        <RadzenText Class="text-muted">
+                            Fill in the user details below. All fields marked with * are required.
+                        </RadzenText>
+                    </div>
+
+                    <!-- Dynamic Form -->
+                    <DynamicJsonForm 
+                        SchemaPath="/schemas/post-user.req.v1.schema.json"
+                        FormTitle="User Information"
+                        FormDescription="Enter the user's personal and contact information"
+                        OnSubmit="@HandleUserCreation"
+                        OnCancel="@HandleCancel"
+                        SubmitButtonText="Create User"
+                        SubmittingText="Creating User..."
+                        ShowCancelButton="true"
+                        ShowResetButton="true"
+                        ShowDebugInfo="@_showDebugInfo"
+                        SuccessMessage="User created successfully!"
+                        ErrorMessage="Please fix the validation errors before submitting."
+                        ExcludeFields="@_excludedFields"
+                        RequiredFields="@_requiredFields"
+                        InitialValues="@_initialValues" />
+
+                    <!-- Debug Toggle -->
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" Class="mt-3">
+                        <RadzenCheckBox @bind-Value="@_showDebugInfo" />
+                        <RadzenLabel Text="Show Debug Information" />
+                    </RadzenStack>
+
+                    <!-- Status Messages -->
+                    @if (!string.IsNullOrEmpty(_statusMessage))
+                    {
+                        <SecureAlert AlertStyle="@(_isError ? AlertStyle.Danger : AlertStyle.Success)" 
+                                   ShowIcon="true">
+                            @_statusMessage
+                        </SecureAlert>
+                    }
+
+                    <!-- Quick Actions -->
+                    <RadzenCard Class="mt-4">
+                        <RadzenText TextStyle="TextStyle.H6" Class="mb-3">Quick Actions</RadzenText>
+                        <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem">
+                            <RadzenButton Text="View All Users"
+                                        ButtonStyle="ButtonStyle.Secondary"
+                                        Icon="list"
+                                        Click="@(() => Navigation.NavigateTo("/users"))" />
+                            
+                            <RadzenButton Text="Create Another"
+                                        ButtonStyle="ButtonStyle.Info"
+                                        Icon="add"
+                                        Click="@ResetForm" />
+                            
+                            <RadzenButton Text="Back to Dashboard"
+                                        ButtonStyle="ButtonStyle.Light"
+                                        Icon="home"
+                                        Click="@(() => Navigation.NavigateTo("/dashboard"))" />
+                        </RadzenStack>
+                    </RadzenCard>
+                </RadzenStack>
+            </RadzenCard>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool _showDebugInfo = false;
+    private string _statusMessage = string.Empty;
+    private bool _isError = false;
+    private bool _isLoading = true;
+    
+    private List<string> _excludedFields = new()
+    {
+        "messageHeader" // Will be injected by service
+    };
+    
+    private List<string> _requiredFields = new()
+    {
+        "user.loginName",
+        "user.employeeId",
+        "user.parentOrgUnitType",
+        "user.parentOrgUnitId",
+        "user.userStatus",
+        "user.contactDetails.contactPersonName.firstName",
+        "user.contactDetails.contactPersonName.lastName",
+        "user.contactDetails.emails[0].email"
+    };
+    
+    private Dictionary<string, object> _initialValues = new()
+    {
+        ["user"] = new Dictionary<string, object>
+        {
+            ["userStatus"] = new Dictionary<string, object>
+            {
+                ["code"] = "ACTIVE",
+                ["description"] = "Active User"
+            },
+            ["sodStatus"] = new Dictionary<string, object>
+            {
+                ["code"] = "VERIFIED",
+                ["description"] = "Verified"
+            },
+            ["parentOrgUnitType"] = new Dictionary<string, object>
+            {
+                ["code"] = "ORGANIZATION"
+            },
+            ["contactDetails"] = new Dictionary<string, object>
+            {
+                ["contactPersonName"] = new Dictionary<string, object>
+                {
+                    ["isPrimary"] = true
+                },
+                ["emails"] = new List<object>
+                {
+                    new Dictionary<string, object>
+                    {
+                        ["type"] = new Dictionary<string, object>
+                        {
+                            ["code"] = "WORK",
+                            ["description"] = "Work Email"
+                        },
+                        ["isPrimary"] = true,
+                        ["status"] = new Dictionary<string, object>
+                        {
+                            ["code"] = "UNVERIFIED",
+                            ["description"] = "Unverified"
+                        }
+                    }
+                }
+            }
+        }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Check authentication
+            var isAuthenticated = await AuthService.IsAuthenticatedAsync();
+            if (!isAuthenticated)
+            {
+                Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString("/users/create")}", replace: true);
+                return;
+            }
+
+            // Check permissions if needed
+            await CheckPermissions();
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Initialization error: {ex.Message}";
+            _isError = true;
+            Logger.LogError(ex, "Error initializing user creation page");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task CheckPermissions()
+    {
+        try
+        {
+            // Implement permission checking logic here
+            // For example, call an API endpoint to check if user has create permission
+            var response = await GatewayService.GetAsync<object>("/api/permissions/user/create");
+            if (!response.Success)
+            {
+                _statusMessage = "You don't have permission to create users";
+                _isError = true;
+                await Task.Delay(2000);
+                Navigation.NavigateTo("/users");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Permission check failed");
+            // Continue anyway - let the API handle authorization
+        }
+    }
+
+    private async Task HandleUserCreation(FormSubmitResult result)
+    {
+        if (string.IsNullOrEmpty(_statusMessage)) return;
+        
+        _isError = false;
+        StateHasChanged();
+
+        try
+        {
+            // Validate form data
+            if (!result.Success || result.Data == null)
+            {
+                _statusMessage = "Invalid form data. Please check all fields.";
+                _isError = true;
+                return;
+            }
+
+            // Extract user data from form result
+            if (!result.Data.ContainsKey("user"))
+            {
+                _statusMessage = "User data not found in form submission.";
+                _isError = true;
+                return;
+            }
+
+            // Prepare API request
+            var userRequest = new
+            {
+                user = result.Data["user"]
+            };
+
+            // Call API via Gateway
+            var response = await GatewayService.PostAsync<object, object>(
+                "/api/users", 
+                userRequest,
+                "user-management");
+
+            if (response.Success)
+            {
+                _statusMessage = "User created successfully!";
+                _isError = false;
+                
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Success",
+                    Detail = "User has been created successfully.",
+                    Duration = 5000
+                });
+
+                // Show success dialog
+                await ShowSuccessDialog(response.Data);
+            }
+            else
+            {
+                _statusMessage = response.ErrorMessage ?? "Failed to create user";
+                _isError = true;
+                
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Creation Failed",
+                    Detail = response.ErrorMessage ?? "Unknown error",
+                    Duration = 5000
+                });
+
+                // Show validation errors if any
+                if (response.ValidationErrors?.Any() == true)
+                {
+                    await ShowValidationErrors(response.ValidationErrors);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating user");
+            
+            _statusMessage = $"Error: {ex.Message}";
+            _isError = true;
+            
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task ShowSuccessDialog(object createdUser)
+    {
+        var options = new DialogOptions
+        {
+            Width = "500px",
+            Resizable = true,
+            Draggable = true,
+            ShowTitle = true,
+            ShowClose = false
+        };
+
+        var parameters = new Dictionary<string, object>
+        {
+            ["user"] = createdUser
+        };
+
+        var result = await DialogService.OpenAsync<SuccessDialog>(
+            "User Created Successfully",
+            parameters,
+            options);
+
+        if (result is bool boolResult)
+        {
+            if (boolResult)
+            {
+                // Create another user
+                ResetForm();
+            }
+            else
+            {
+                // View users list
+                Navigation.NavigateTo("/users");
+            }
+        }
+    }
+
+    private async Task ShowValidationErrors(Dictionary<string, List<string>> validationErrors)
+    {
+        var errorList = validationErrors
+            .SelectMany(kvp => kvp.Value.Select(error => $"{kvp.Key}: {error}"))
+            .ToList();
+
+        if (errorList.Any())
+        {
+            var errorHtml = string.Join("<br/>", errorList.Select(e => $"• {e}"));
+            await DialogService.Alert(errorHtml, "Validation Errors", new AlertOptions
+            {
+                OkButtonText = "OK",
+                Width = "600px"
+            });
+        }
+    }
+
+    private void HandleCancel()
+    {
+        Navigation.NavigateTo("/users", forceLoad: false);
+    }
+
+    private void ResetForm()
+    {
+        // This would need to be implemented in the DynamicJsonForm component
+        // For now, just clear the status message
+        _statusMessage = string.Empty;
+        _isError = false;
+        StateHasChanged();
+    }
+}
+
+<style>
+    .container-fluid {
+        min-height: calc(100vh - 60px);
+    }
+    
+    .radzen-card {
+        border: 1px solid var(--rz-border-color);
+        border-radius: 8px;
+    }
+</style>

@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.put/put-user.res.v1.schema.json",
+  "title": "Update User Response",
+  "description": "Response payload for update user request. Can be Success or Error.",
+  "type": "object",
+  "anyOf": [
+    {
+      "title": "Success Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+        },
+        "user": {
+          "$ref": "https://wt-it.net/schemas/common/user-object.v1.schema.json"
+        }
+      },
+      "required": ["messageHeader", "user"]
+    },
+    {
+      "title": "Error Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "allOf": [
+            {
+              "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+            },
+            { "type": "object", "required": ["correlationId"] }
+          ]
+        },
+        "apiErrors": {
+          "type": "array",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/apiError"
+          }
+        },
+        "validationErrors": {
+          "type": "array",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/validationError"
+          }
+        }
+      },
+      "required": ["messageHeader"],
+      "anyOf": [
+        { "required": ["apiErrors"] },
+        { "required": ["validationErrors"] }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "11111111-aaaa-bbbb-cccc-222222222222",
+        "messageTimeStamp": "2025-09-11T01:35:00.000Z",
+        "correlationId": "abcd1234-5678-90ef-abcd-1234567890ef",
+        "source": "usermgmt-service",
+        "status": "Success",
+        "totalRecords": 1
+      },
+      "user": {
+        "userId": "e1e33f22-1234-4a77-bbc3-445566778899",
+        "loginName": "susan.smith",
+        "employeeId": "EMP12345",
+        "userStatus": { "code": "ACTIVE" }
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "22222222-aaaa-bbbb-cccc-333333333333",
+        "messageTimeStamp": "2025-09-11T01:37:00.000Z",
+        "correlationId": "1234abcd-5678-ef90-1234-abcd567890ef",
+        "source": "usermgmt-service",
+        "status": "Success",
+        "totalRecords": 1
+      },
+      "user": {
+        "userId": "f0a1b2c3-4567-89de-abcd-112233445566",
+        "loginName": "john.doe",
+        "employeeId": "C-98765",
+        "userStatus": { "code": "ACTIVE" },
+        "contactDetails": {
+          "contactPersonName": { "firstName": "John", "lastName": "Doe", "isPrimary": true },
+          "emails": [
+            { "type": { "code": "WORK" }, "email": "john.doe@company.com", "isPrimary": true }
+          ],
+          "phones": [
+            { "type": { "code": "MOBILE" }, "phoneNumber": "+14165551234", "isPrimary": true }
+          ]
+        }
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "33333333-aaaa-bbbb-cccc-444444444444",
+        "messageTimeStamp": "2025-09-11T01:40:00.000Z",
+        "correlationId": "ef90abcd-1234-5678-90ef-abcdef123456",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "validationErrors": [
+        {
+          "field": "user.contactDetails.emails",
+          "code": "PRIMARY_MISSING",
+          "message": "Exactly one primary email must be provided."
+        }
+      ]
+    },
+    {
+      "messageHeader": {
+        "messageId": "44444444-aaaa-bbbb-cccc-555555555555",
+        "messageTimeStamp": "2025-09-11T01:42:00.000Z",
+        "correlationId": "abcdef12-3456-7890-abcd-1234567890ff",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "apiErrors": [
+        {
+          "code": "USER_NOT_FOUND",
+          "message": "No user found with the provided userId."
+        }
+      ]
+    }
+  ] 
+}

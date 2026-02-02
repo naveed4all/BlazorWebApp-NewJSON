@@ -1,4 +1,4 @@
-﻿using BlazorAuthJsonApp.Services;
+﻿using BlazorAuthJsonApp.Services.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System.Text.Json;

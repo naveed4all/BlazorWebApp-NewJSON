@@ -1,0 +1,37 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "../schemas/authnmgmt/auth/logout/logout.req.v1.schema.json",
+    "title": "Logout Request",
+    "description": "Request payload for logout. correlationId is not required in request.",
+    "type": "object",
+    "properties": {        
+        "logout": {
+            "type": "object",
+            "description": "User credentials object",
+            "properties": {
+                "userId": {
+                    "description": "The user ID.",
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "sessionId": {
+                    "description": "The session ID.",
+                    "type": "string",
+                    "maxLength": 50
+                }
+            }
+        }
+    },
+    "required": [
+        "logout"
+    ],
+    "additionalProperties": false,
+    "examples": [
+        {           
+            "logout": {
+                "userId": "a3e8f4c2-87d9-4e5b-9d9d-1a67b7e1428a",
+                "sessionId": "a3e8f4c2-87d9-4e5b-9d9d-1a67b7e1428a"
+            }
+        }
+    ]
+}

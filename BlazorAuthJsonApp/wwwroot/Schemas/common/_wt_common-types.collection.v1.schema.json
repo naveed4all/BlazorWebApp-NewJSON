@@ -1,0 +1,976 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "_wt_common-types.collection.v1.schema.json",
+  "title": "Contact Information Collection",
+  "description": "A schema that represents collections of contact information including addresses, phone numbers, or email addresses. Uses 'oneOf' to ensure no tight coupling between types.",
+  "version": "1.0.0",
+  "oneOf": [
+    {
+      "title": "Address Collection",
+      "description": "A list containing one or more physical address objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/addressEntry"
+      }
+    },
+    {
+      "title": "Audit Trace Collection",
+      "description": "A list containing one or more audit trace objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/auditTraceEntry"
+      }
+    },
+    {
+      "title": "Contact Details Collection",
+      "description": "A list containing one or more contact detail objects.",
+      "$ref": "#/definitions/contactDetailEntry"
+    },
+    {
+      "title": "Email Collection",
+      "description": "A list containing one or more email address objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/emailEntry"
+      }
+    },
+    {
+      "title": "Entity Header Collection",
+      "description": "An object containing one entity header.",
+      "$ref": "#/definitions/entityHeaderEntry"
+    },
+    {
+      "title": "Message Header Collection",
+      "description": "An object containing one message header.",
+      "$ref": "#/definitions/messageHeader"
+    },
+    {
+      "title": "Org Unit Header Collection",
+      "description": "An object containing one organization header.",
+      "$ref": "#/definitions/orgUnitHeaderEntry"
+    },
+    {
+      "title": "Pagination Collection",
+      "description": "A list containing one or more pagination objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/pagination"
+      }
+    },
+    {
+      "title": "Person Name Collection",
+      "description": "A list containing one or more person name objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/personNameEntry"
+      }
+    },
+    {
+      "title": "Phone Collection",
+      "description": "A list containing one or more phone number objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/phoneEntry"
+      }
+    },
+    {
+      "title": "Sort Criteria Collection",
+      "description": "A list containing one or more sort criteria objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/sortCriteria"
+      }
+    },
+    {
+      "title": "Terminal Collection",
+      "description": "A list containing one or more terminal objects.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/terminalEntry"
+      }
+    }
+  ],
+  "definitions": {
+    "addressEntry": {
+      "title": "Address Entry",
+      "description": "A single address object containing all its components.",
+      "type": "object",
+      "properties": {
+        "addressId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "A unique, system-generated identifier (UUID) for the address entry. Required for updates.",
+          "readOnly": true,
+          "examples": [
+            "ffb3d9fb-c5dd-47aa-a0a3-4d582af19740"
+          ]
+        },
+        "type": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/addressType"
+        },
+        "line1": {
+          "type": "string",
+          "description": "Primary street address line (required).",
+          "minLength": 1,
+          "maxLength": 200,
+          "examples": [
+            "123 Main St"
+          ]
+        },
+        "line2": {
+          "type": "string",
+          "description": "Optional secondary street address line.",
+          "minLength": 1,
+          "maxLength": 200,
+          "examples": [
+            "Suite 101"
+          ]
+        },
+        "city": {
+          "type": "string",
+          "description": "The city or locality name (required).",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "Anytown"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "The state, province, or region (required).",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "ON"
+          ]
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "The postal code or ZIP code (required).",
+          "minLength": 1,
+          "maxLength": 10,
+          "examples": [
+            "L4L 1A1"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "description": "The two-letter ISO country code (required).",
+          "pattern": "^[A-Z]{2}$",
+          "examples": [
+            "CA"
+          ]
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this is the primary address (required).",
+          "examples": [
+            true
+          ]
+        },
+        "isMailing": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this is the mailing address.",
+          "examples": [
+            true
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional free-form metadata about the address.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "type",
+        "line1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "isPrimary"
+      ]
+    },
+    "auditStatusEntry": {
+        "title": "Audit Status",
+        "type": "object",
+        "properties": {
+            "code": {
+                "$ref": "_wt_enumerations.v1.schema.json#/definitions/generalStatus"
+            },
+            "description": {
+                "type": "string",
+                "description": "A brief description of the current status."
+            },
+            "sodStatus": {
+                "$ref": "_wt_enumerations.v1.schema.json#/definitions/sodStatus"
+            },
+            "sodModifiedBy": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The unique identifier of the user who last modified the SOD status.",
+                "readOnly": true,
+                "examples": [ "6939443e-7f56-4f75-bff4-50e717a3f87b" ]
+            },
+            "sodModifiedDate": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The timestamp when the SOD status was last modified.",
+                "readOnly": true,
+                "examples": [ "2023-10-15T12:00:00Z" ]
+            }
+        }
+    },
+    "auditTraceEntry": {
+      "title": "Audit Trace",
+      "description": "A summary of audit trail information, including creation, modification, and status.",
+      "type": "object",
+      "properties": {
+        "createdBy": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the user who created the entity.",
+          "readOnly": true,
+          "examples": [
+            "65f9f50f-e9af-42a8-a156-c54358ef2352"
+          ]
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the entity was created.",
+          "readOnly": true,
+          "examples": [
+            "2023-10-01T12:00:00Z"
+          ]
+        },
+        "lastModifiedBy": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the user who last modified the entity.",
+          "readOnly": true,
+          "examples": [
+            "6939443e-7f56-4f75-bff4-50e717a3f87b"
+          ]
+        },
+        "lastModifiedDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the entity was last modified.",
+          "readOnly": true,
+          "examples": [
+            "2023-10-15T12:00:00Z"
+          ]
+        },
+        "status": {
+            "$ref": "#/definitions/auditStatusEntry"
+        }
+      }
+    },
+    "contactDetailEntry": {
+      "type": "object",
+      "properties": {
+        "contactPersonName": {
+          "$ref": "#/definitions/personNameEntry"
+        },
+        "emails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emailEntry"
+          }
+        },
+        "phones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/phoneEntry"
+          }
+        }
+      }
+    },
+    "emailEntry": {
+      "title": "Email Entry",
+      "description": "A single email address object.",
+      "type": "object",
+      "properties": {
+        "emailId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "A unique identifier for the email entry.",
+          "readOnly": true,
+          "examples": [
+            "5c6bb424-570e-45a6-9990-6b2714e6477e"
+          ]
+        },
+        "type": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/emailType"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The email address (required).",
+          "minLength": 1,
+          "maxLength": 254,
+          "examples": [
+            "jane.doe@example.com"
+          ]
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this is the primary email (required).",
+          "examples": [
+            true
+          ]
+        },
+        "status": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/emailStatus",
+          "description": "The current status of this email address.",
+          "default": {
+            "code": "UNVERIFIED",
+            "description": "Unverified email"
+          }
+        },
+        "verificationDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this email was last verified.",
+          "readOnly": true,
+          "examples": [
+            "2023-05-15T14:30:00Z"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional free-form metadata about the email.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "type",
+        "email",
+        "isPrimary"
+      ]
+    },
+    "baseHeaderEntry": {
+      "title": "Base Header",
+      "description": "Common properties for system entities and organizational units.",
+      "type": "object",
+      "properties": {
+        "parentOrgUnitType": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/orgUnitType"
+        },
+        "parentId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the parent entity, establishing a hierarchy.",
+          "readOnly": true,
+          "examples": [ "f4a8e7b2-6c3d-41a9-bf50-123456789abc" ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique, system-generated identifier for the entry.",
+          "readOnly": true,
+          "examples": [ "12345678-1234-1234-1234-123456789012" ]
+        },
+        "code": {
+          "type": "string",
+          "description": "A short, unique code for the entry.",
+          "maxLength": 10,
+          "examples": [ "001" ]
+        },
+        "shortName": {
+          "type": "string",
+          "description": "The abbreviated name for the entry.",
+          "maxLength": 25,
+          "examples": [ "Raqami" ]
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full, official name of the entry.",
+          "maxLength": 100,
+          "examples": [ "Raqami Digital Bank." ]
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the entry's purpose or function.",
+          "maxLength": 255,
+          "examples": [ "A leading financial services organization" ]
+        },
+        "auditTraceSummary": {
+          "$ref": "#/definitions/auditTraceEntry"
+        },
+        "displayPriority": {
+          "type": "integer",
+          "description": "A number that determines the display order in a list; lower numbers appear first.",
+          "examples": [ 1 ]
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Indicates if this entry is the default selection in a user interface.",
+          "default": false
+        }
+      }
+    },
+    "entityHeaderEntry": {
+      "title": "System Entity Header",
+      "description": "Represents a distinct entity, such as a user(s), group(s), role(s), permission(s), policy(ies) etc. within the organization.",
+      "allOf": [
+        { "$ref": "#/definitions/baseHeaderEntry" },
+        {
+          "type": "object",
+          "properties": {
+            "entityType": {
+              "$ref": "_wt_enumerations.v1.schema.json#/definitions/entityType"
+            }
+          }
+        }
+      ]
+    },
+    "orgUnitHeaderEntry": {
+      "title": "Organizational Unit Header",
+      "description": "Represents a distinct Org. entity, such as a company, region(s), branch(es), department(s) within the organization.",
+       "allOf": [
+        { "$ref": "#/definitions/baseHeaderEntry" },
+        {
+          "type": "object",
+          "properties": {
+            "orgUnitType": {
+              "$ref": "_wt_enumerations.v1.schema.json#/definitions/orgUnitType"
+            }
+          }
+        }
+      ]
+    },
+    "messageHeader": {
+      "title": "Message Header",
+      "description": "A standardized header block for message payloads, containing essential metadata.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "description": "The unique identifier for this message payload.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "examples": [
+            "8d36cc69-d8ff-4c46-80a1-37e14698a9d6"
+          ]
+        },
+        "correlationId": {
+          "description": "An identifier used to correlate related messages.",
+          "type": "string",
+          "format": "uuid",
+          "examples": [
+            "9e8f7a6b-5c4d-3e2f-1a0b-9c8d7e6f5a4b"
+          ]
+        },
+        "messageType": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/messageType",
+          "description": "The type of message being transmitted."
+        },
+        "messageTimeStamp": {
+          "description": "The ISO 8601 timestamp of when the message was generated.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2025-06-19T18:40:00.000Z"
+          ]
+        },
+        "priority": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/messagePriority",
+          "description": "The processing priority of the message.",
+          "default": {
+            "code": "NORMAL",
+            "description": "Normal priority"
+          }
+        },
+        "sorting": {
+          "$ref": "#/definitions/sortCriteria",
+          "description": "Sorting parameters applied to generate this message."
+        },
+        "totalRecords": {
+          "description": "The total number of primary records included in the message body.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999999,
+          "examples": [
+            10,
+            0
+          ]
+        },
+        "source": {
+          "description": "Identifier of the system/service that originated the message.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "inventory-service",
+            "user-management"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional free-form metadata about the message.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "messageId",
+        "messageTimeStamp"
+      ]
+    },
+    "pagination": {
+      "title": "Pagination",
+      "description": "Standard offset-based pagination parameters.",
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 25
+        },
+        "totalRecords": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        },
+        "totalPages": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sortCriteria"
+          }
+        }
+      },
+      "required": [
+        "page",
+        "pageSize"
+      ]
+    },
+    "personNameEntry": {
+      "title": "Person Name Entry",
+      "description": "A single person name object containing name components and metadata.",
+      "type": "object",
+      "properties": {
+        "nameId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "A unique, system-generated identifier (UUID) for the name entry. Required for updates.",
+          "readOnly": true,
+          "examples": [
+            "9f8e7d6c-5b4a-3c2b-1a0f-9e8d7c6b5a4f"
+          ]
+        },
+        "prefix": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/namePrefix",
+          "description": "Optional honorific title or prefix for the name.",
+          "examples": [
+            {
+              "code": "MR",
+              "description": "Mister"
+            }
+          ]
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The person's primary given name (required).",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "John",
+            "Maria"
+          ]
+        },
+        "middleName": {
+          "type": "string",
+          "description": "Optional middle name or initial.",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "Fitzgerald",
+            "Q"
+          ]
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The person's family name or surname (required).",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "Smith",
+            "García"
+          ]
+        },
+        "suffix": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/nameSuffix",
+          "description": "Optional generational or professional suffix for the name.",
+          "examples": [
+            {
+              "code": "JR",
+              "description": "Junior"
+            }
+          ]
+        },
+        "displayName": {
+          "type": "string",
+          "description": "A pre-formatted display version of the full name.",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[\\p{L}\\p{N}\\p{P}\\p{Zs}]+$",
+          "examples": [
+            "Dr. John F. Smith, PhD",
+            "Maria García"
+          ]
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this is the primary name for the entity (required).",
+          "examples": [
+            true
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional free-form metadata about the name.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "firstName",
+        "lastName",
+        "isPrimary"
+      ]
+    },
+    "phoneEntry": {
+      "title": "Phone Entry",
+      "description": "A single phone number object.",
+      "type": "object",
+      "properties": {
+        "phoneId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "A unique identifier for the phone entry.",
+          "readOnly": true,
+          "examples": [
+            "1e1abc75-a341-4ded-9318-88d6c0d79a53"
+          ]
+        },
+        "type": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/phoneType"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The full phone number in E.164 format (required).",
+          "pattern": "^\\+[1-9]\\d{1,14}$",
+          "examples": [
+            "+16475550100"
+          ]
+        },
+        "extension": {
+          "type": "string",
+          "description": "Optional phone number extension.",
+          "pattern": "^\\d{1,6}$",
+          "examples": [
+            "1234"
+          ]
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this is the primary phone number (required).",
+          "examples": [
+            true
+          ]
+        },
+        "isVerified": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this phone has been verified.",
+          "examples": [
+            true
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional free-form metadata about the phone number.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "type",
+        "phoneNumber",
+        "isPrimary"
+      ]
+    },
+    "sortCriteria": {
+      "title": "Sort Criteria",
+      "description": "Detailed specification for sorting on a single field.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "The field to sort by."
+        },
+        "order": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/sortOrder",
+          "default": {
+            "code": "ASC",
+            "description": "Ascending order"
+          }
+        },
+        "nulls": {
+          "type": "string",
+          "enum": [
+            "first",
+            "last"
+          ],
+          "description": "How to handle null values in sorting."
+        }
+      },
+      "required": [
+        "field"
+      ]
+    },
+    "terminalEntry": {
+      "title": "Terminal Entry",
+      "description": "A single terminal object containing its properties and metadata.",
+      "type": "object",
+      "properties": {
+        "terminalId": {
+          "description": "The unique identifier for the terminal.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "examples": [
+            "9e5c8cfd-db3d-4407-8851-f1c671507b4d"
+          ]
+        },
+        "status": {
+          "$ref": "_wt_enumerations.v1.schema.json#/definitions/generalStatus",
+          "default": {
+            "code": "ACTIVE",
+            "description": "Active"
+          }
+        },
+        "name": {
+          "description": "The human-readable name of the terminal.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "examples": [
+            "WORKSTATION-001"
+          ]
+        },
+        "ip": {
+          "description": "The IP address of the terminal. Can be either IPv4 or IPv6 format.",
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "ipv4"
+            },
+            {
+              "type": "string",
+              "format": "ipv6"
+            }
+          ],
+          "examples": [
+            "192.168.0.100",
+            "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+          ]
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if this is the primary terminal for the entity."
+        },
+        "lastSeen": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this terminal was last active.",
+          "readOnly": true
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional free-form metadata about the terminal.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "terminalId",
+        "name",
+        "ip"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "comment": "Address collection example",
+      "value": [
+        {
+          "type": {
+            "code": "HOME",
+            "description": "Home Address"
+          },
+          "line1": "123 Main St",
+          "city": "Anytown",
+          "state": "ON",
+          "postalCode": "L4L 1A1",
+          "country": "CA",
+          "isPrimary": true,
+          "metadata": {
+            "notes": "Primary residence"
+          }
+        }
+      ]
+    },
+    {
+      "comment": "Email collection example",
+      "value": [
+        {
+          "type": {
+            "code": "WORK",
+            "description": "Work Email"
+          },
+          "email": "john.doe@company.com",
+          "isPrimary": true,
+          "status": {
+            "code": "VERIFIED",
+            "description": "Verified email"
+          }
+        }
+      ]
+    },
+    {
+      "comment": "Message header example with sorting",
+      "value": {
+        "messageId": "8d36cc69-d8ff-4c46-80a1-37e14698a9d6",
+        "correlationId": "9e8f7a6b-5c4d-3e2f-1a0b-9c8d7e6f5a4b",
+        "messageType": {
+          "code": "EVENT",
+          "description": "Event notification"
+        },
+        "messageTimeStamp": "2025-06-19T18:40:00.000Z",
+        "priority": {
+          "code": "NORMAL",
+          "description": "Normal priority"
+        },
+        "sorting": {
+          "field": "createdAt",
+          "order": {
+            "code": "DESC",
+            "description": "Descending"
+          }
+        },
+        "totalRecords": 1,
+        "source": "inventory-service"
+      }
+    },
+    {
+      "comment": "Pagination with sorting example",
+      "value": {
+        "page": 1,
+        "pageSize": 50,
+        "sort": [
+          {
+            "field": "createdAt",
+            "order": {
+              "code": "DESC",
+              "description": "Descending"
+            },
+            "nulls": "last"
+          }
+        ]
+      }
+    },
+    {
+      "comment": "Person name collection example",
+      "value": [
+        {
+          "prefix": {
+            "code": "DR",
+            "description": "Doctor"
+          },
+          "firstName": "William",
+          "middleName": "James",
+          "lastName": "Johnson",
+          "suffix": {
+            "code": "JR",
+            "description": "Junior"
+          },
+          "displayName": "Dr. William J. Johnson, Jr.",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "comment": "Phone collection example",
+      "value": [
+        {
+          "type": {
+            "code": "MOBILE",
+            "description": "Mobile phone"
+          },
+          "phoneNumber": "+16475550100",
+          "isPrimary": true,
+          "isVerified": true
+        }
+      ]
+    },
+    {
+      "comment": "Sort criteria example",
+      "value": [
+        {
+          "field": "lastName",
+          "order": {
+            "code": "ASC",
+            "description": "Ascending"
+          }
+        },
+        {
+          "field": "firstName",
+          "order": {
+            "code": "ASC",
+            "description": "Ascending"
+          }
+        }
+      ]
+    },
+    {
+      "comment": "Terminal collection example",
+      "value": [
+        {
+          "terminalId": "9e5c8cfd-db3d-4407-8851-f1c671507b4d",
+          "status": {
+            "code": "ACTIVE",
+            "description": "Active"
+          },
+          "name": "WORKSTATION-001",
+          "ip": "192.168.0.100",
+          "isPrimary": true,
+          "lastSeen": "2023-05-15T14:30:00Z"
+        }
+      ]
+    }
+  ]
+}

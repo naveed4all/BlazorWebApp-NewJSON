@@ -1,4 +1,5 @@
 ﻿using BlazorAuthJsonApp.Services;
+using System.Data;
 
 namespace BlazorAuthJsonApp.Models
 {
@@ -20,7 +21,14 @@ namespace BlazorAuthJsonApp.Models
         public object DefaultValue { get; set; }
         public bool IsReadOnly { get; set; }
         public bool WriteOnly { get; set; }
+        public bool IsArray { get; set; }
         public List<FormFieldDefinition> NestedFields { get; set; }
+
+        public FormFieldType? ArrayItemSchema { get; set; }
+        public FormFieldType? ArrayItemType { get; set; }
+        public int? MinItems { get; set; }
+        public int? MaxItems { get; set; }
+        public List<Rule> NestedRules { get; set; } = new List<Rule>();
     }
 
     public enum FormFieldType
@@ -42,6 +50,13 @@ namespace BlazorAuthJsonApp.Models
         Guid,
         Object,
         Array
+    }
+
+    public class Rule
+    {
+        public string RuleType { get; set; } = string.Empty;
+        public object? Value { get; set; }
+        public string? Message { get; set; }
     }
 }
 

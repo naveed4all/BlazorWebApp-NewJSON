@@ -6,21 +6,29 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Middlewares\HeaderInjectionMiddleware.cs" />
+  </ItemGroup>
+
 	<ItemGroup>		
 		<PackageReference Include="JsonSchema.Net" Version="8.0.5" />		
-		<PackageReference Include="Orbyss.Blazor.JsonForms" Version="1.1.1" />
+		<PackageReference Include="Orbyss.Blazor.JsonForms" Version="1.1.1" />		
+		<PackageReference Include="Polly" Version="8.6.5" />
+		<PackageReference Include="Polly.Extensions.Http" Version="3.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Http.Polly" Version="8.0.0" />
 		<PackageReference Include="Radzen.Blazor" Version="8.6.2" />
 		<PackageReference Include="NJsonSchema" Version="11.5.2" />
 		<PackageReference Include="NJsonSchema.CodeGeneration.CSharp" Version="11.5.2" />
 		<PackageReference Include="Newtonsoft.Json.Schema" Version="4.0.1" />
 		<PackageReference Include="FluentValidation" Version="12.1.1" />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
 		<PackageReference Include="System.Text.Json" Version="10.0.2" />
 		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.2" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Services\Interfaces\" />
+	  <Folder Include="Components\Pages\SchemaForms\" />
 	</ItemGroup>
 	
 

@@ -1,8 +1,9 @@
 ﻿@page "/"
+@using BlazorAuthJsonApp.Components.Forms
 @using BlazorAuthJsonApp.Models
 @using BlazorAuthJsonApp.Services
-@using Radzen
-@using Radzen.Blazor
+@using BlazorAuthJsonApp.Services.Interfaces
+@using BlazorAuthJsonApp.Services.Security
 @inject IAuthenticationService AuthService
 @inject IJsonSchemaService SchemaService
 @inject NavigationManager Navigation
@@ -19,15 +20,15 @@
             <p class="text-muted">Form generated from JSON Schema</p>
         </div>
 
-        <DynamicJsonForm 
-            SchemaJson="@_loginSchemaJson"
-            OnSubmit="@HandleLogin"
-            SubmitButtonText="Sign In"
-            SubmittingText="Signing In..."
-            ShowGeneratedDto="@_showDto"
-            ShowJsonOutput="@_showJson"
-            DtoClassName="LoginRequest" 
-            InitialValues="@initialLoginValues"/>
+        <DynamicJsonForm SchemaJson="@_loginSchemaJson"
+                         OnSubmit="@HandleLogin"
+                         SubmitButtonText="Sign In"
+                         SubmittingText="Signing In..."
+                         ShowGeneratedDto="@_showDto"
+                         ShowJsonOutput="@_showJson"
+                         DtoClassName="LoginRequest"
+                         InitialValues="@initialLoginValues"
+                         OnValidation="" />
 
         <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.Center" Gap="1rem" Class="mt-3">
             <RadzenCheckBox @bind-Value="@_showDto" Name="showDto" />
@@ -50,12 +51,12 @@
         }
     </RadzenCard>
 
-    
+
 </div>
 
 @code {
     private bool _showDto = false;
-    private bool _showJson = false; 
+    private bool _showJson = false;
     private string? _showSuccess;
     private string? _showError;
     private bool _showSuccessAlert = false;
@@ -168,7 +169,7 @@
             });
         }
     }
-        
+
     private LoginRequest ConvertToLoginRequest(Dictionary<string, object> formData)
     {
         var request = new LoginRequest();

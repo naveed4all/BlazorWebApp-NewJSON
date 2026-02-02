@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.post/post-user.req.v1.schema.json",
+  "title": "User Creation Request",
+  "description": "Schema for creating a new user.",
+  "type": "object",
+  "properties": {    
+    "user": {
+      "$ref": "../schemas/common/_wt_common_user-object.v1.schema.json"
+    }
+  },
+  "required": ["user"],
+  "examples": [
+    { 
+      "messageHeader": {
+        "messageId": "8d36cc69-d8ff-4c46-80a1-37e14698a9d6",
+        "messageTimeStamp": "2025-09-10T18:40:00.000Z"
+      },
+      "user": {
+        "loginName": "john.doe",
+        "employeeId": "EMP-000123",
+        "parentOrgUnitType": { "code": "ORGANIZATION" },
+        "parentOrgUnitId": "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
+        "userStatus": { "code": "ACTIVE" },
+        "contactDetails": {
+          "contactPersonName": { "firstName": "John", "lastName": "Doe", "isPrimary": true },
+          "emails": [
+            { "type": { "code": "WORK" }, "email": "john.doe@example.com", "isPrimary": true }
+          ]
+        }
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "f4b2a6f9-5b6b-4b12-8a5d-0ac31f7b9f21",
+        "correlationId": "9e8f7a6b-5c4d-3e2f-1a0b-9c8d7e6f5a4b",
+        "messageType": { "code": "REQUEST" },
+        "messageTimeStamp": "2025-09-10T18:45:30.000Z",
+        "priority": { "code": "NORMAL" },
+        "source": "user-management",
+        "totalRecords": 1,
+        "metadata": { "tenantId": "a1b2c3d4-e5f6-7890-abcd-1234567890ab" }
+      },
+      "user": {
+        "loginName": "susan.smith",
+        "password": "Temp@2025!",
+        "employeeId": "EMP-12345",
+        "parentOrgUnitType": { "code": "DEPARTMENT" },
+        "parentOrgUnitId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "designation": {
+          "id": "c7a4d5e7-5b6c-4f1a-8e9d-0a1b2c3d4e5f",
+          "fullName": "Senior Software Engineer"
+        },
+        "userStatus": { "code": "ACTIVE" },
+        "sodStatus": { "code": "VERIFIED" },
+        "contactDetails": {
+          "contactPersonName": { "firstName": "Susan", "lastName": "Smith", "isPrimary": true },
+          "emails": [
+            { "type": { "code": "WORK" }, "email": "susan.smith@example.com", "isPrimary": true }
+          ],
+          "phones": [
+            { "type": { "code": "MOBILE" }, "phoneNumber": "+14165550199", "isPrimary": true },
+            { "type": { "code": "WORK" }, "phoneNumber": "+14165550200", "isPrimary": false }
+          ]
+        },
+        "addresses": [
+          {
+            "type": { "code": "HOME" },
+            "line1": "123 Main St",
+            "city": "Anytown",
+            "state": "ON",
+            "postalCode": "L4L 1A1",
+            "country": "CA",
+            "isPrimary": true
+          }
+        ]
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "2b6f7a10-4f2d-49d9-9f5b-2cd31e7a8c01",
+        "messageTimeStamp": "2025-09-10T19:05:12.000Z",
+        "messageType": { "code": "COMMAND" },
+        "priority": { "code": "HIGH" },
+        "source": "onboarding-service",
+        "metadata": { "channel": "API", "requestedBy": "admin-user" },
+        "totalRecords": 1
+      },
+      "user": {
+        "loginName": "kiran.patel",
+        "employeeId": "FIN-7788",
+        "parentOrgUnitType": { "code": "BUSINESS_UNIT" },
+        "parentOrgUnitId": "3a5c6d7e-8f90-4a1b-b2c3-4d5e6f7a8b9c",
+        "designation": {
+          "id": "d0b1c2d3-e4f5-6789-a0b1-c2d3e4f56789",
+          "fullName": "Finance Analyst"
+        },
+        "userStatus": { "code": "ACTIVE" },
+        "contactDetails": {
+          "contactPersonName": { "firstName": "Kiran", "lastName": "Patel", "isPrimary": true },
+          "emails": [
+            { "type": { "code": "WORK" }, "email": "k.patel@company.com", "isPrimary": true },
+            { "type": { "code": "PERSONAL" }, "email": "kiran.patel@gmail.com", "isPrimary": false }
+          ]
+        },
+        "addresses": [
+          {
+            "type": { "code": "HOME" },
+            "line1": "27 Baker Street",
+            "city": "London",
+            "state": "LDN",
+            "postalCode": "NW1 6XE",
+            "country": "GB",
+            "isPrimary": true
+          },
+          {
+            "type": { "code": "WORK" },
+            "line1": "1 Corporate Way",
+            "city": "London",
+            "state": "LDN",
+            "postalCode": "EC1A 1BB",
+            "country": "GB",
+            "isPrimary": false
+          }
+        ]
+      }
+    }
+  ]
+}
+

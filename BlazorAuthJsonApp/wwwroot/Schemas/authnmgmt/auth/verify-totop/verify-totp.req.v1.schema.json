@@ -1,0 +1,63 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://wt-it.net/schemas/authnmgmt/auth/verify-totp/verify-totp.req.v1.schema.json",
+    "title": "Verify Totp Request",
+    "description": "Request payload for verify totp. correlationId is not required in request.",
+    "type": "object",
+    "properties": {
+        "messageHeader": {
+            "allOf": [
+                {
+                    "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+                },
+                {
+                    "not": {
+                        "required": [
+                            "correlationId"
+                        ]
+                    }
+                }
+            ]
+        },
+        "totpVerify": {
+            "type": "object",
+            "description": "User credentials object",
+            "properties": {
+                "userId": {
+                    "description": "The user ID.",
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "otp": {
+                    "description": "The OTP.",
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "terminalId": {
+                    "description": "The terminal ID.",
+                    "type": "string",
+                    "maxLength": 50
+                }
+            }
+        }
+    },
+    "required": [
+        "messageHeader",
+        "totpVerify"
+    ],
+    "additionalProperties": false,
+    "examples": [
+        {
+            "messageHeader": {
+                "messageId": "8c9e1a2b-3d4e-5f60-7a80-9b0c1d2e3f40",
+                "messageTimeStamp": "2025-10-19T15:25:00.000Z",
+                "source": "admin-portal"
+            },
+            "totpVerify": {
+                "userId": "a3e8f4c2-87d9-4e5b-9d9d-1a67b7e1428a",
+                "terminalId": "a3e8f4c2-87d9-4e5b-9d9d-1a67b7e1428a",
+                "otp": "123456"
+            }
+        }
+    ]
+}

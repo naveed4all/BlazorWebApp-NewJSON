@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.get/get-users.res.v1.schema.json",
+  "title": "Get All Users Response",
+  "description": "Response payload for get all users request. Can be Success or Error.",
+  "type": "object",
+  "anyOf": [
+    {
+      "title": "Success Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/user-object.v1.schema.json"
+          }
+        },
+        "pagination": {
+          "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/pagination"
+        }
+      },
+      "required": ["messageHeader", "users"]
+    },
+    {
+      "title": "Error Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "allOf": [
+            {
+              "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+            },
+            { "type": "object", "required": ["correlationId"] }
+          ]
+        },
+        "apiErrors": {
+          "type": "array",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/apiError"
+          }
+        }
+      },
+      "required": ["messageHeader", "apiErrors"]
+    }
+  ],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "a1b2c3d4-e5f6-7890-abcd-1234567890ef",
+        "messageTimeStamp": "2025-09-10T23:00:00.000Z",
+        "correlationId": "c4b3a2d1-f5e6-7890-4321-987654fedcba",
+        "source": "usermgmt-service",
+        "status": "Success",
+        "totalRecords": 2
+      },
+      "users": [
+        {
+          "userId": "e1e33f22-1234-4a77-bbc3-445566778899",
+          "loginName": "susan.smith",
+          "employeeId": "EMP12345",
+          "parentOrgUnitType": { "code": "DEPARTMENT" },
+          "parentOrgUnitId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+          "designation": {
+            "id": "c7a4d5e7-5b6c-4f1a-8e9d-0a1b2c3d4e5f",
+            "fullName": "Senior Software Engineer"
+          },
+          "userStatus": { "code": "ACTIVE" },
+          "contactDetails": {
+            "contactPersonName": { "firstName": "Susan", "lastName": "Smith", "isPrimary": true },
+            "emails": [
+              { "type": { "code": "WORK" }, "email": "susan.smith@example.com", "isPrimary": true }
+            ]
+          }
+        },
+        {
+          "userId": "f0a1b2c3-4567-89de-abcd-112233445566",
+          "loginName": "john.doe",
+          "employeeId": "C-98765",
+          "parentOrgUnitType": { "code": "ORGANIZATION" },
+          "parentOrgUnitId": "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
+          "designation": {
+            "id": "d8b5e6f8-6c7d-5g2b-9f0e-1b2c3d4e5f6a",
+            "fullName": "QA Consultant"
+          },
+          "userStatus": { "code": "INACTIVE" },
+          "contactDetails": {
+            "contactPersonName": { "firstName": "John", "lastName": "Doe", "isPrimary": true },
+            "emails": [
+              { "type": { "code": "WORK" }, "email": "j.doe@consulting.com", "isPrimary": true }
+            ]
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "pageSize": 25,
+        "totalRecords": 2,
+        "totalPages": 1
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "bbccddeeff-1122-3344-5566-778899aabbcc",
+        "messageTimeStamp": "2025-09-10T23:05:00.000Z",
+        "correlationId": "aa11bb22-cc33-dd44-ee55-ff6677889900",
+        "source": "usermgmt-service",
+        "status": "Success",
+        "totalRecords": 0
+      },
+      "users": [],
+      "pagination": {
+        "page": 1,
+        "pageSize": 25,
+        "totalRecords": 0,
+        "totalPages": 0
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "99887766-5544-3322-1100-aabbccddeeff",
+        "messageTimeStamp": "2025-09-10T23:10:00.000Z",
+        "correlationId": "11223344-5566-7788-99aa-bbccddeeff00",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "apiErrors": [
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "The User Management service is temporarily unavailable. Please try again later."
+        }
+      ]
+    },
+    {
+      "messageHeader": {
+        "messageId": "22334455-6677-8899-aabb-ccddeeff0011",
+        "messageTimeStamp": "2025-09-10T23:15:00.000Z",
+        "correlationId": "33445566-7788-99aa-bbcc-ddeeff001122",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "apiErrors": [
+        {
+          "code": "INVALID_PAGINATION",
+          "message": "Page number must be greater than 0 and pageSize must not exceed 500."
+        }
+      ]
+    }
+  ]
+}

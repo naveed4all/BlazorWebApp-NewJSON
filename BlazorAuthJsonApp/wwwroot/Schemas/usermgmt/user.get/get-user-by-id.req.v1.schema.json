@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.get/get-user-by-id.req.v1.schema.json",
+  "title": "Get User By Id Request",
+  "description": "Schema for retrieving a specific user by unique ID.",
+  "type": "object",
+  "properties": {
+    "messageHeader": {
+      "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+    },
+    "userId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The unique identifier of the user to retrieve."
+    }
+  },
+  "required": ["messageHeader", "userId"],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "11111111-2222-3333-4444-555555555555",
+        "messageTimeStamp": "2025-09-10T23:30:00.000Z",
+        "source": "admin-portal"
+      },
+      "userId": "e1e33f22-1234-4a77-bbc3-445566778899"
+    },
+    {
+      "messageHeader": {
+        "messageId": "66666666-7777-8888-9999-000000000000",
+        "correlationId": "abcd1234-ef56-7890-abcd-ef1234567890",
+        "messageTimeStamp": "2025-09-10T23:32:15.000Z",
+        "source": "usermgmt-dashboard"
+      },
+      "userId": "f0a1b2c3-4567-89de-abcd-112233445566"
+    },
+    {
+      "messageHeader": {
+        "messageId": "99999999-aaaa-bbbb-cccc-dddddddddddd",
+        "correlationId": "11223344-5566-7788-99aa-bbccddeeff00",
+        "messageType": { "code": "QUERY" },
+        "messageTimeStamp": "2025-09-10T23:35:45.000Z",
+        "source": "hr-service",
+        "metadata": {
+          "requestedBy": "hr-admin",
+          "reason": "Employee details lookup"
+        }
+      },
+      "userId": "c7b5a7a3-6f3c-4f95-87f8-3b9b2b1b6e11"
+    }
+  ]
+}

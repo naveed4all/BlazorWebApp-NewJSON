@@ -172,6 +172,15 @@
 
             [JsonPropertyName("status")]
             public string Status { get; set; } = string.Empty;
+
+            [JsonPropertyName("createdAt")]
+            public DateTime CreatedAt { get; set; }
+
+            [JsonPropertyName("lastActivity")]
+            public DateTime? LastActivity { get; set; }
+
+            [JsonPropertyName("user")]
+            public EntityHeader User { get; set; }
         }
 
         public class TokenInfo
@@ -187,6 +196,15 @@
 
             [JsonPropertyName("status")]
             public string Status { get; set; } = string.Empty;
+
+            [JsonPropertyName("expiresAt")]
+            public DateTime? ExpiresAt { get; set; }
+
+            [JsonPropertyName("issuedAt")]
+            public DateTime? IssuedAt { get; set; }
+
+            [JsonPropertyName("tokenType")]
+            public string TokenType { get; set; } = "Bearer";
         }
 
         public class AuditTrace

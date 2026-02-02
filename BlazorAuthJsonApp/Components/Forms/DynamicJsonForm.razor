@@ -1,9 +1,12 @@
-﻿@using BlazorAuthJsonApp.Models
+﻿@using System.Text.Json
+@using BlazorAuthJsonApp.Helpers
+@using BlazorAuthJsonApp.Models
 @using BlazorAuthJsonApp.Services
+@using BlazorAuthJsonApp.Services.Interfaces
+@using FluentValidation
 @using NJsonSchema
-@using System.Text.Json
-@using Radzen
-@using Radzen.Blazor
+@inject NotificationService NotificationService
+@inject IValidatorFactory ValidatorFactory
 @inject IJsonSchemaService SchemaService
 @inject ILogger<DynamicJsonForm> Logger
 
@@ -31,7 +34,8 @@
                     {
                         <DynamicFormField Field="@field"
                                           FormData="@_formData"
-                                          OnValueChanged="@(args => HandleFieldValueChanged(args.Item1, args.Item2))" />
+                                          OnValueChanged="@(args => HandleFieldValueChanged(args.Item1, args.Item2))" 
+                                          OnValidation="@HandleFieldValidation" />
                     }
                 }
                 @if (ShowSubmitButton)
@@ -100,6 +104,7 @@
     private string _loadError;
     private string _generatedDto;
     private string _formDataJson;
+    private Dictionary<string, List<string>> _fieldErrors = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -181,6 +186,85 @@
         }
 
         current[parts[^1]] = value;
+    }
+
+    private async void HandleFieldValidation(string path, List<string> errors)
+    {
+        if (errors?.Any() == true)
+        {
+            _fieldErrors[path] = errors;
+            foreach (var error in errors)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Validation Error",
+                    Detail = $"{GetFieldTitle(path)}: {error}",
+                    Duration = 3000
+                });
+            }
+        }
+        else
+        {
+            _fieldErrors.Remove(path);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string GetFieldTitle(string path)
+    {
+        var field = _formFields.FirstOrDefault(f => f.Path == path);
+        return field?.Title ?? path.Split('.').Last();
+    }
+
+
+    private void ValidateField(string path, object value)
+    {
+        var field = _formFields.FirstOrDefault(f => f.Path == path);
+        if (field == null) return;
+
+        var errors = new List<string>();
+
+        // Required validation
+        if (field.IsRequired && (value == null || string.IsNullOrWhiteSpace(value.ToString())))
+            errors.Add("This field is required");
+
+        // Length validation
+        if (value is string strValue)
+        {
+            if (field.MinLength.HasValue && strValue.Length < field.MinLength.Value)
+                errors.Add($"Minimum length is {field.MinLength} characters");
+
+            if (field.MaxLength.HasValue && strValue.Length > field.MaxLength.Value)
+                errors.Add($"Maximum length is {field.MaxLength} characters");
+        }
+
+        // Format validation
+        if (!string.IsNullOrEmpty(field.Format))
+        {
+            switch (field.Format.ToLower())
+            {
+                case "email":
+                    if (!CustomFieldValidator.ValidateEmail(value?.ToString()))
+                        errors.Add("Invalid email format");
+                    break;
+                case "uuid":
+                    if (!CustomFieldValidator.ValidateGuid(value?.ToString()))
+                        errors.Add("Invalid GUID format");
+                    break;
+            }
+        }
+
+        // Pattern validation
+        if (!string.IsNullOrEmpty(field.Pattern))
+        {
+            var regex = new System.Text.RegularExpressions.Regex(field.Pattern);
+            if (!regex.IsMatch(value?.ToString() ?? string.Empty))
+                errors.Add("Value doesn't match required pattern");
+        }
+
+        HandleFieldValidation(path, errors);
     }
 
     private void UpdateJsonOutput()

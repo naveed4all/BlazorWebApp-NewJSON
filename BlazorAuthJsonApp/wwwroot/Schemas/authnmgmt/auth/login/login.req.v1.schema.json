@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "../Schemas/authnmgmt/auth/login/login.req.v1.schema.json",
+  "title": "Login Request",
+  "description": "Request payload for login. correlationId is not required in request.",
+  "type": "object",
+  "properties": {
+    "userCredentials": {
+      "type": "object",
+      "description": "User credentials object",
+      "properties": {
+        "username": {
+          "description": "The user's unique login name.",
+          "type": "string",
+          "maxLength": 100
+        },
+        "password": {
+          "description": "The user's password.",
+          "type": "string",
+          "writeOnly": true
+        },
+        "terminalId": {
+          "description": "The user's terminal ID.",
+          "type": "string",
+          "maxLength": 50
+        }
+      }
+    }
+  },
+  "required": [
+    "userCredentials"
+  ],
+  "additionalProperties": false
+}
+
+
+//"$schema": "http://json-schema.org/draft-07/schema#",
+//  "type": "object",
+//  "properties": {
+//    "userCredentials": {
+//      "type": "object",
+//      "properties": {
+//        "loginName": {
+//          "description": "The user's unique login name.",
+//          "type": "string",
+//          "maxLength": 100
+//        },
+//        "password": {
+//          "description": "The user's password.",
+//          "type": "string",
+//          "writeOnly": true
+//        },
+//        "terminalId": {
+//          "description": "The user's terminal ID.",
+//          "type": "string",
+//          "format": "uuid",
+//          "maxLength": 50
+//        }
+//      },
+//      "required": [ "loginName", "password", "terminalId" ]
+//    }
+//  },
+//  "required": [
+//    "userCredentials"
+//  ],

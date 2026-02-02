@@ -1,0 +1,40 @@
+﻿@* @using Radzen
+@using Radzen.Blazor
+
+<RadzenAlert @attributes="AdditionalAttributes"
+             AlertStyle="@AlertStyle"
+             Title="@Title"
+             Variant="@Variant"
+             Icon="@Icon"
+             Size="@Size"
+             Class="@Class"
+             Style="@Style"
+             Visible="@Visible"
+             VisibleChanged="@VisibleChanged">
+    @if (ShowIcon && string.IsNullOrEmpty(Icon))
+    {
+        <RadzenIcon Icon="@GetDefaultIcon()" Class="me-2" />
+    }
+    @ChildContent
+</RadzenAlert>
+
+@code {
+    [Parameter] public string Title { get; set; }
+    [Parameter] public bool ShowIcon { get; set; } = true;
+    [Parameter] public AlertStyle AlertStyle { get; set; } = AlertStyle.Primary;
+    [Parameter] public string Icon { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; }
+
+    private string GetDefaultIcon()
+    {
+        return AlertStyle switch
+        {
+            AlertStyle.Success => "check_circle",
+            AlertStyle.Danger => "error",
+            AlertStyle.Warning => "warning",
+            AlertStyle.Info => "info",
+            _ => "info"
+        };
+    }
+} *@

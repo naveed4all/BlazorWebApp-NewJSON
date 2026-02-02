@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.get/get-user-by-id.res.v1.schema.json",
+  "title": "Get User By Id Response",
+  "description": "Response payload for get user by ID request. Can be Success or Error.",
+  "type": "object",
+  "anyOf": [
+    {
+      "title": "Success Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+        },
+        "user": {
+          "$ref": "https://wt-it.net/schemas/common/user-object.v1.schema.json"
+        }
+      },
+      "required": ["messageHeader", "user"]
+    },
+    {
+      "title": "Error Response",
+      "type": "object",
+      "properties": {
+        "messageHeader": {
+          "allOf": [
+            {
+              "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+            },
+            { "type": "object", "required": ["correlationId"] }
+          ]
+        },
+        "apiErrors": {
+          "type": "array",
+          "items": {
+            "$ref": "https://wt-it.net/schemas/common/_wt_common-types.error-responses.v1.schema.json#/$defs/apiError"
+          }
+        }
+      },
+      "required": ["messageHeader", "apiErrors"]
+    }
+  ],
+  "examples":[
+    {
+      "messageHeader": {
+        "messageId": "11111111-2222-3333-4444-555555555555",
+        "messageTimeStamp": "2025-09-10T23:45:00.000Z",
+        "correlationId": "abcd1234-ef56-7890-abcd-ef1234567890",
+        "source": "usermgmt-service",
+        "status": "Success",
+        "totalRecords": 1
+      },
+      "user": {
+        "userId": "e1e33f22-1234-4a77-bbc3-445566778899",
+        "loginName": "susan.smith",
+        "employeeId": "EMP12345",
+        "parentOrgUnitType": { "code": "DEPARTMENT" },
+        "parentOrgUnitId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "designation": {
+          "id": "c7a4d5e7-5b6c-4f1a-8e9d-0a1b2c3d4e5f",
+          "fullName": "Senior Software Engineer"
+        },
+        "userStatus": { "code": "ACTIVE" },
+        "sodStatus": { "code": "VERIFIED" },
+        "contactDetails": {
+          "contactPersonName": {
+            "firstName": "Susan",
+            "lastName": "Smith",
+            "isPrimary": true
+          },
+          "emails": [
+            {
+              "type": { "code": "WORK" },
+              "email": "susan.smith@example.com",
+              "isPrimary": true
+            }
+          ],
+          "phones": [
+            {
+              "type": { "code": "MOBILE" },
+              "phoneNumber": "+14165550199",
+              "isPrimary": true
+            }
+          ]
+        },
+        "addresses": [
+          {
+            "type": { "code": "HOME" },
+            "line1": "123 Main St",
+            "city": "Anytown",
+            "state": "ON",
+            "postalCode": "L4L 1A1",
+            "country": "CA",
+            "isPrimary": true
+          }
+        ]
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "66666666-7777-8888-9999-000000000000",
+        "messageTimeStamp": "2025-09-10T23:47:00.000Z",
+        "correlationId": "11223344-5566-7788-99aa-bbccddeeff00",
+        "source": "usermgmt-service",
+        "status": "Success",
+        "totalRecords": 1
+      },
+      "user": {
+        "userId": "f0a1b2c3-4567-89de-abcd-112233445566",
+        "loginName": "john.doe",
+        "employeeId": "C-98765",
+        "parentOrgUnitType": { "code": "ORGANIZATION" },
+        "parentOrgUnitId": "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
+        "userStatus": { "code": "INACTIVE" },
+        "contactDetails": {
+          "contactPersonName": {
+            "firstName": "John",
+            "lastName": "Doe",
+            "isPrimary": true
+          },
+          "emails": [
+            {
+              "type": { "code": "WORK" },
+              "email": "j.doe@consulting.com",
+              "isPrimary": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "99999999-aaaa-bbbb-cccc-dddddddddddd",
+        "messageTimeStamp": "2025-09-10T23:50:00.000Z",
+        "correlationId": "abcdef12-3456-7890-abcd-ef1234567890",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "apiErrors": [
+        {
+          "code": "USER_NOT_FOUND",
+          "message": "No user found with the provided userId."
+        }
+      ]
+    },
+    {
+      "messageHeader": {
+        "messageId": "22334455-6677-8899-aabb-ccddeeff0011",
+        "messageTimeStamp": "2025-09-10T23:52:00.000Z",
+        "correlationId": "33445566-7788-99aa-bbcc-ddeeff001122",
+        "source": "usermgmt-service",
+        "status": "Error"
+      },
+      "apiErrors": [
+        {
+          "code": "INVALID_REQUEST",
+          "message": "The userId is not a valid UUID."
+        }
+      ]
+    }
+  ]
+}

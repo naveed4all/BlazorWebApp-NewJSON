@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wt-it.net/schemas/usermgmt/user.put/put-user.req.v1.schema.json",
+  "title": "Update User Request",
+  "description": "Request payload to update an existing user. Soft update: creates a new record while preserving audit trail.",
+  "type": "object",
+  "properties": {
+    "messageHeader": {
+      "$ref": "https://wt-it.net/schemas/common/_wt_common-types.collection.v1.schema.json#/definitions/messageHeader"
+    },
+    "userId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identifier of the user being updated."
+    },
+    "user": {
+      "$ref": "https://wt-it.net/schemas/common/user-object.v1.schema.json"
+    }
+  },
+  "required": ["messageHeader", "userId", "user"],
+  "examples": [
+    {
+      "messageHeader": {
+        "messageId": "11111111-2222-3333-4444-555555555555",
+        "messageTimeStamp": "2025-09-11T01:15:00.000Z",
+        "source": "admin-portal"
+      },
+      "userId": "e1e33f22-1234-4a77-bbc3-445566778899",
+      "user": {
+        "userStatus": { "code": "ACTIVE" }
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "22222222-3333-4444-5555-666666666666",
+        "messageTimeStamp": "2025-09-11T01:17:30.000Z",
+        "correlationId": "abcd1234-ef56-7890-abcd-ef1234567890",
+        "source": "hr-service"
+      },
+      "userId": "f0a1b2c3-4567-89de-abcd-112233445566",
+      "user": {
+        "contactDetails": {
+          "contactPersonName": {
+            "firstName": "John",
+            "lastName": "Doe",
+            "isPrimary": true
+          },
+          "emails": [
+            {
+              "type": { "code": "WORK" },
+              "email": "john.doe@company.com",
+              "isPrimary": true
+            }
+          ],
+          "phones": [
+            {
+              "type": { "code": "MOBILE" },
+              "phoneNumber": "+14165551234",
+              "isPrimary": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "33333333-4444-5555-6666-777777777777",
+        "messageTimeStamp": "2025-09-11T01:20:00.000Z",
+        "source": "usermgmt-dashboard"
+      },
+      "userId": "a9f1f3b8-7c1b-44d5-89f1-111222333444",
+      "user": {
+        "designation": {
+          "id": "c7a4d5e7-5b6c-4f1a-8e9d-0a1b2c3d4e5f",
+          "fullName": "Team Lead"
+        },
+        "parentOrgUnitType": { "code": "DEPARTMENT" },
+        "parentOrgUnitId": "bbccddeeff-1122-3344-5566-778899aabbcc"
+      }
+    },
+    {
+      "messageHeader": {
+        "messageId": "44444444-5555-6666-7777-888888888888",
+        "messageTimeStamp": "2025-09-11T01:22:10.000Z",
+        "correlationId": "ef987654-3210-4321-abcd-1234567890ff",
+        "source": "admin-api",
+        "metadata": {
+          "requestedBy": "system-admin",
+          "reason": "Annual HR audit"
+        }
+      },
+      "userId": "d7c6b5a4-e3f2-4d1c-9a8b-76543210abcd",
+      "user": {
+        "loginName": "kiran.patel",
+        "employeeId": "FIN-7788",
+        "designation": {
+          "id": "d0b1c2d3-e4f5-6789-a0b1-c2d3e4f56789",
+          "fullName": "Finance Analyst"
+        },
+        "userStatus": { "code": "ACTIVE" },
+        "contactDetails": {
+          "contactPersonName": { "firstName": "Kiran", "lastName": "Patel", "isPrimary": true },
+          "emails": [
+            { "type": { "code": "WORK" }, "email": "kiran.patel@company.com", "isPrimary": true }
+          ]
+        },
+        "addresses": [
+          {
+            "type": { "code": "HOME" },
+            "line1": "27 Baker Street",
+            "city": "London",
+            "state": "LDN",
+            "postalCode": "NW1 6XE",
+            "country": "GB",
+            "isPrimary": true
+          }
+        ]
+      }
+    }
+  ]
+}
